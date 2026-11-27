@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { configuracionStore } from '@/lib/store/configuracionStore';
 import { requireAuth } from '@/lib/auth/serverAuth';
+import { prisma, withPrismaSafe } from '@/lib/db/prisma';
 
 const ADMIN_ROLES = ['ADMIN', 'DIRECTOR_GENERAL', 'ADMINISTRADOR'];
 
@@ -11,8 +12,37 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
 
-    const sucursales = configuracionStore.getSucursales();
-    return NextResponse.json({ success: true, sucursales });
+    const dbSucursales = await withPrismaSafe(async (db) => {
+      const rows = await db.sucursal.findMany({ orderBy: { clave: 'asc' } });
+      if (rows.length === 0) return null;
+      return rows.map((r, idx) => {
+        const meta = (r.metadata || {}) as Record<string, unknown>;
+        return {
+          id: r.id,
+          sucursalIdNum: Number(meta.SucursalID) || idx + 1,
+          clave: r.clave,
+          nombre: r.nombre.toUpperCase(),
+          nombreCompleto: String(meta.SucursalNombre || r.nombre).toUpperCase(),
+          direccion: r.direccion || String(meta.Ciudad || ''),
+          ciudad: String(meta.Ciudad || r.nombre).toUpperCase(),
+          estado: (r.estado || 'COAHUILA').toUpperCase(),
+          telefono: r.telefono || '',
+          responsable: r.gerente || 'Gerencia Plaza',
+          gerente: r.gerente || 'Gerencia Plaza',
+          limiteCredito: Number(meta.importeLimiteCreditoDefault) || 30000,
+          distIdMin: 1000,
+          distIdMax: 99999,
+          importeMaxCanje: 15000,
+          maxNumCanjes: 5,
+          tabuladorTipo: 1,
+          activo: r.estatus === 'ACTIVA',
+          estatus: r.estatus === 'ACTIVA' ? 'ACTIVA' : 'INACTIVA',
+        };
+      });
+    }, null);
+
+    const sucursales = dbSucursales || configuracionStore.getSucursales();
+    return NextResponse.json({ success: true, sucursales, source: dbSucursales ? 'postgresql' : 'memory' });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message || 'Error al obtener sucursales' },

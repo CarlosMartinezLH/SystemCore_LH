@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { UserSession } from '@/types/auth';
 import {
   CarteraItem,
@@ -48,6 +48,18 @@ export default function GlobalCarteraView({
   initialFilter = 'TODA',
 }: GlobalCarteraViewProps) {
   const [carteraData, setCarteraData] = useState<CarteraItem[]>(INITIAL_CARTERA_DATA);
+
+  useEffect(() => {
+    fetch('/api/financial/data?module=cartera', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.cartera) && json.cartera.length > 0) {
+          setCarteraData(json.cartera);
+          setSelectedRowId(json.cartera[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [selectedFecha, setSelectedFecha] = useState('2026-11-17');
   const [tipoFiltro, setTipoFiltro] = useState<'TODA' | 'VIGENTE' | 'ATRASO' | 'LEGAL' | 'LIQUIDADA'>(initialFilter);
   const [searchGlobal, setSearchGlobal] = useState('');

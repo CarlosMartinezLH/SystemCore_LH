@@ -75,13 +75,6 @@ export function getServerSyncData(): CoreSyncData {
       speiInboundPagos: [...INITIAL_SPEI_INBOUND],
       lastUpdate: Date.now(),
     };
-  } else {
-    // Ensure any newly added personas from INITIAL_PERSONAS are loaded in correct order
-    const existingIds = new Set(globalThis.__coreSyncData.personas.map((ep) => ep.personaId));
-    const toAdd = INITIAL_PERSONAS.filter((p) => !existingIds.has(p.personaId));
-    if (toAdd.length > 0) {
-      globalThis.__coreSyncData.personas = [...toAdd, ...globalThis.__coreSyncData.personas];
-    }
   }
   if (!globalThis.__coreSyncData.clabesVirtuales) {
     globalThis.__coreSyncData.clabesVirtuales = [...INITIAL_CLABES_VIRTUALES];
@@ -1138,4 +1131,47 @@ export function recordProspectoAPersonasSync(prospectId: string, targetStage?: s
     prospect,
     message: `✓ ¡${prospect.firstName} ${prospect.lastName} registrada en Personas (ID #${persona.personaId}) para ${stageLabel}!`,
   };
+}
+
+export function updateDistribuidorSync(payload: Partial<DistribuidorCore> & { noDist: number }) {
+  const data = getServerSyncData();
+  const idx = data.distribuidores.findIndex((d) => d.noDist === payload.noDist);
+  if (idx >= 0) {
+    data.distribuidores[idx] = { ...data.distribuidores[idx], ...payload };
+    data.lastUpdate = Date.now();
+    return data.distribuidores[idx];
+  }
+  return null;
+}
+
+export function addProspectSync(payload: Prospect) {
+  const data = getServerSyncData();
+  const exists = data.prospects.some((p) => p.id === payload.id);
+  if (!exists) {
+    data.prospects = [payload, ...data.prospects];
+    data.lastUpdate = Date.now();
+  }
+  return payload;
+}
+
+export function updateProspectSync(payload: Prospect) {
+  const data = getServerSyncData();
+  const idx = data.prospects.findIndex((p) => p.id === payload.id);
+  if (idx >= 0) {
+    data.prospects[idx] = { ...data.prospects[idx], ...payload };
+    data.lastUpdate = Date.now();
+    return data.prospects[idx];
+  }
+  return null;
+}
+
+export function updateCreditoSync(payload: Partial<CreditoCore> & { creditoId: string }) {
+  const data = getServerSyncData();
+  const idx = data.creditos.findIndex((c) => c.creditoId === payload.creditoId);
+  if (idx >= 0) {
+    data.creditos[idx] = { ...data.creditos[idx], ...payload };
+    data.lastUpdate = Date.now();
+    return data.creditos[idx];
+  }
+  return null;
 }

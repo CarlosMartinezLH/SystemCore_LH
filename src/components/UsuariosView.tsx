@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { UserSession } from '@/types/auth';
 import {
   INITIAL_CATALOGO_USUARIOS,
@@ -44,6 +44,31 @@ interface UsuariosViewProps {
 export default function UsuariosView({ currentUser }: UsuariosViewProps) {
   const [vistaActiva, setVistaActiva] = useState<'usuarios' | 'rbac'>('usuarios');
   const [usuarios, setUsuarios] = useState<CatalogoUsuario[]>(INITIAL_CATALOGO_USUARIOS);
+
+  useEffect(() => {
+    fetch('/api/configuracion/usuarios', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.usuarios) && json.usuarios.length > 0 && json.source === 'postgresql') {
+          const mapped: CatalogoUsuario[] = json.usuarios.map((u: Record<string, unknown>, idx: number) => ({
+            id: String(u.id || `usr-${idx}`),
+            usuarioIdNum: Number(u.usuarioIdNum) || idx + 1,
+            usuario: String(u.username || u.email || ''),
+            perfilUsuarioId: String(u.role || 'OPERATIVO'),
+            nombre: String(u.name || ''),
+            correo: String(u.email || ''),
+            contrasenaRaw: '••••••••',
+            bloqueado: String(u.estatus) !== 'ACTIVO',
+            masterUser: String(u.role) === 'ADMINISTRADOR',
+            todosLosCoordinadores: Boolean(u.todosLosCoordinadores),
+            sucursalId: String(u.branch || 'CORPORATIVO'),
+            telefonoMovil: String(u.telefono || ''),
+          }));
+          setUsuarios(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [usuarioSearch, setUsuarioSearch] = useState('');
   const [usuarioPerfilFilter, setUsuarioPerfilFilter] = useState('ALL');
   const [usuarioSucursalFilter, setUsuarioSucursalFilter] = useState('ALL');

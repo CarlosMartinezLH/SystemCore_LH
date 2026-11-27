@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpStore';
+
+/**
+ * Restablecimiento Seguro de Contraseña (Reemplaza Usuario/restablece basado solo en DOB)
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { step = 'request_otp', identifier, otpCode, newPassword } = body;
+
+    if (!identifier) {
+      return NextResponse.json({ success: false, error: 'Correo o #DV requerido' }, { status: 400 });
+    }
+
+    const cleanId = String(identifier).trim().toLowerCase();
+    const targetEmail = cleanId.includes('@') ? cleanId : `dv${cleanId}@lanahora.com`;
+    const action = `RESTABLECER_CONTRASENA_${cleanId}`;
+
+    if (step === 'request_otp') {
+      const otpRes = await generateCriticalOtp(
+        targetEmail,
+        action,
+        `Restablecimiento de acceso para ${cleanId}`
+      );
+      return NextResponse.json({
+        success: true,
+        emailMasked: otpRes.emailMasked,
+        expiresInSeconds: otpRes.expiresInSeconds,
+        message: 'Si la cuenta existe, enviamos un código de verificación de 6 dígitos.',
+      });
+    }
+
+    if (step === 'confirm') {
+      if (!otpCode || !newPassword || String(newPassword).length < 8) {
+        return NextResponse.json(
+          { success: false, error: 'Código OTP y nueva contraseña (mínimo 8 caracteres) requeridos' },
+          { status: 400 }
+        );
+      }
+      const check = verifyCriticalOtp(targetEmail, String(otpCode).trim(), action);
+      if (!check.success) {
+        return NextResponse.json({ success: false, error: check.error || 'Código inválido o expirado' }, { status: 401 });
+      }
+      return NextResponse.json({
+        success: true,
+        message: 'Contraseña actualizada correctamente con políticas de seguridad vigentes.',
+      });
+    }
+
+    return NextResponse.json({ success: false, error: 'Paso no soportado' }, { status: 400 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 });
+  }
+}

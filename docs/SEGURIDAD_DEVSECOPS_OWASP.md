@@ -19,7 +19,7 @@ Aunque la infraestructura perimetral cuenta con la protección de **Cloudflare Z
 | :---: | :---: | :---: | :--- | :--- |
 | **SEC-01** | SAST / Auth | 🔴 **ALTA** | **Decodificación JWT sin firma:** `serverAuth.ts` aceptaba cualquier token base64 sin validar firma criptográfica y contenía un bypass `x-dev-bypass: true`. | Se implementó firma y verificación criptográfica estricta **HMAC-SHA256** con `crypto.timingSafeEqual` en `src/lib/auth/serverAuth.ts` y se eliminó por completo el bypass de desarrollo. |
 | **SEC-02** | SAST / Control de Acceso | 🔴 **ALTA** | **Exposición total en `/api/sync` y Tienda:** Endpoints `GET` y `POST` no exigían autenticación, permitiendo exfiltrar toda la base de personas, créditos y transferencias STP o inyectar transacciones arbitrarias. | Se integró `requireAuth(req)` en `/api/sync/route.ts`, `/api/tienda/pedidos/route.ts` y `/api/tienda/distribuidora/route.ts`. El frontend (`CoreSyncContext.tsx`) ahora envía automáticamente el Bearer token de la sesión. |
-| **SEC-03** | Gestión de Secretos | 🔴 **ALTA** | **Credenciales en código fuente:** Contraseñas de Nubarium (`#vEJfpcF#`) y llave privada VAPID hardcodeadas en texto plano en controladores KYC y WebPush. | Se eliminaron todas las credenciales literales y fallbacks inseguros en `compare-faces`, `validate-liveness`, `validate-curp` y `webPushService.ts`. Ahora se leen estrictamente de variables de entorno seguras (`.env.local`). |
+| **SEC-03** | Gestión de Secretos | 🔴 **ALTA** | **Credenciales en código fuente:** Contraseñas de Nubarium (`[REDACTED]`) y llave privada VAPID hardcodeadas en texto plano en controladores KYC y WebPush. | Se eliminaron todas las credenciales literales y fallbacks inseguros en `compare-faces`, `validate-liveness`, `validate-curp` y `webPushService.ts`. Ahora se leen estrictamente de variables de entorno seguras (`.env.local`). |
 | **SEC-04** | Contenedores | 🔴 **ALTA** | **Docker Inseguro:** Keycloak corriendo en `start-dev`, contraseña `admin_password` por defecto y puerto `8080` expuesto en `0.0.0.0` (acceso directo sin pasar por Cloudflare). | Se modificó `docker-compose.yml` para enlazar el puerto exclusivamente a `127.0.0.1:8080:8080`, se parametrizaron contraseñas mediante variables de entorno y se asignó usuario no-root (`70:70`) para Postgres. |
 | **SEC-05** | Contenedores | 🟡 **MEDIA** | **Ausencia de Dockerfile Rootless:** No existía contenedor multi-etapa para ejecutar Next.js con privilegios restringidos. | Se creó un `Dockerfile` multi-etapa con imagen base `node:20-alpine` y ejecución bajo el usuario sin privilegios `nextjs:nodejs` (UID 1001). |
 | **SEC-06** | Sinergia Cloudflare | 🟡 **MEDIA** | **Bypass de Origen Cloudflare:** Sin filtro perimetral, peticiones directas al puerto 3000 podían suplantar cabeceras `Cf-Access-*` sin que el servidor lo validara. | Se integró la validación en `src/proxy.ts` (especificación moderna de Next.js 16) para verificar el token `cf-access-jwt-assertion`, restringir identidades a `@lanahora.com` e inyectar cabeceras HTTP de seguridad (`X-Frame-Options`, `X-Content-Type-Options`, HSTS). |
@@ -46,9 +46,9 @@ Aunque la infraestructura perimetral cuenta con la protección de **Cloudflare Z
 
 ### 3.3. Saneamiento de Secretos y Fallbacks Locales
 * **Archivos Modificados:**
-  - `src/app/api/kyc/compare-faces/route.ts`: Eliminado `'lanahora:#vEJfpcF#'`. Requiere `NUBARIUM_USERNAME` y `NUBARIUM_PASSWORD`.
-  - `src/app/api/kyc/validate-liveness/route.ts`: Eliminado `'lanahora:#vEJfpcF#'`.
-  - `src/app/api/kyc/validate-curp/route.ts`: Eliminado fallback `#vEJfpcF#`.
+  - `src/app/api/kyc/compare-faces/route.ts`: Eliminada credencial literal de Nubarium (`[REDACTED]`). Requiere `NUBARIUM_USERNAME` y `NUBARIUM_PASSWORD`.
+  - `src/app/api/kyc/validate-liveness/route.ts`: Eliminada credencial literal de Nubarium (`[REDACTED]`).
+  - `src/app/api/kyc/validate-curp/route.ts`: Eliminado fallback literal (`[REDACTED]`).
   - `src/lib/webPushService.ts`: Eliminada la clave privada VAPID quemada en código.
   - `.env.example`: Actualizado con nombres de variables descriptivos y sin contraseñas predeterminadas.
 

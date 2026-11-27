@@ -1,4 +1,27 @@
 services:
+  core-db:
+    image: postgres:16-alpine
+    container_name: lanahora-core-db
+    restart: unless-stopped
+    user: "70:70"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${CORE_DB_NAME:-lanahora_core}
+      POSTGRES_USER: ${CORE_DB_USER:-lanahora}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD:-lanahora_core_2026}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - core_postgres_data:/var/lib/postgresql/data
+    networks:
+      - lanahora-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lanahora -d lanahora_core"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   keycloak-db:
     image: postgres:16-alpine
     container_name: lanahora-keycloak-db
@@ -49,6 +72,8 @@ services:
       - lanahora-network
 
 volumes:
+  core_postgres_data:
+    driver: local
   keycloak_postgres_data:
     driver: local
 

@@ -134,7 +134,11 @@ export function CoreSyncProvider({ children }: { children: React.ReactNode }) {
 
   const getAuthHeaders = (): Record<string, string> => {
     try {
-      const raw = typeof window !== 'undefined' ? localStorage.getItem('lanahora_user_session') : null;
+      const raw =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('lanahora_user_session_v2') ||
+            localStorage.getItem('lanahora_user_session')
+          : null;
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed.token) {
@@ -148,8 +152,6 @@ export function CoreSyncProvider({ children }: { children: React.ReactNode }) {
   const fetchSyncData = useCallback(async () => {
     try {
       const authHeaders = getAuthHeaders();
-      // Omitir sincronización si no hay sesión activa en el navegador
-      if (!authHeaders.Authorization) return;
 
       const res = await fetch('/api/sync', {
         headers: {
@@ -206,16 +208,43 @@ export function CoreSyncProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const updateDistribuidor = (updated: DistribuidorCore) => {
+  const updateDistribuidor = async (updated: DistribuidorCore) => {
     setDistribuidores((prev) => prev.map((d) => (d.noDist === updated.noDist ? updated : d)));
+    try {
+      await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ action: 'UPDATE_DISTRIBUIDOR', payload: updated }),
+      });
+    } catch (e) {
+      console.warn('Update distribuidor sync warn:', e);
+    }
   };
 
-  const updateProspect = (updated: Prospect) => {
+  const updateProspect = async (updated: Prospect) => {
     setProspects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    try {
+      await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ action: 'UPDATE_PROSPECT', payload: updated }),
+      });
+    } catch (e) {
+      console.warn('Update prospect sync warn:', e);
+    }
   };
 
-  const addProspect = (newP: Prospect) => {
+  const addProspect = async (newP: Prospect) => {
     setProspects((prev) => [newP, ...prev]);
+    try {
+      await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ action: 'ADD_PROSPECT', payload: newP }),
+      });
+    } catch (e) {
+      console.warn('Add prospect sync warn:', e);
+    }
   };
 
   const pasarProspectoACore = async (prospectId: string) => {

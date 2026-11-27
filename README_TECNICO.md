@@ -9,17 +9,15 @@ Núcleo tecnológico, financiero y operativo de **LanAhora (SOFOM E.N.R.)** para
 | Parámetro | Especificación |
 | :--- | :--- |
 | **Framework Web Core** | **Next.js 16.4.5** (App Router, Turbopack Engine, React 19.3.0, TypeScript 5.x) |
+| **Base de Datos & ORM** | **PostgreSQL 16** (`lanahora_core`) + **Prisma ORM 6.6** (`prisma/schema.prisma`, `seed.ts`, `etl_from_sqlserver.ts`) |
 | **Estilos & UI System** | Tailwind CSS v4, Lucide Icons, Canvas Signature API |
-| **Servidor de Identidad (IAM)** | **Keycloak 26.1.3** (OpenID Connect, Realm `lanahora`, Client `systemcore-web`, PKCE) |
-| **Control de Acceso (RBAC)** | Middleware `serverAuth.ts` con validación estricta de roles y alcances por sucursal |
-| **Enrutador Multi-Dominio** | `src/proxy.ts` (Next.js 16 Proxy con soporte estricto para `tienda.lanahora.com`) |
-| **Framework Móvil** | **Flutter 3.x / Dart 3.x** Multiplataforma (iOS & Android) |
-| **Compatibilidad Móvil** | **LanApp (Distribuidoras):** iPhone iOS 15+ & Android · **LH Asesores:** Exclusivo Android (Terminales de campo) |
-| **Flavors Móviles** | `lanapp` (`com.lanahora.lanapp` - iOS & Android) y `asesores` (`com.lanahora.asesores` - Solo Android) |
-| **Seguridad Móvil** | Apple Keychain / Face ID en iOS, R8 / ProGuard y Keystore en Android, Flutter Secure Storage |
-| **Gateway ESB & Sync Bus** | RESTful JSON APIs, Serverless Edge Routes, mTLS y Bus de Sincronización Reactivo (`/api/sync`) |
-| **Sincronización Multi-Sistema** | Replicación bidireccional inmediata en memoria + BroadcastChannel + ADB Reverse Port 3000 |
-| **Almacenamiento Local** | SQLite encriptado (Mobile), LocalStorage tokenizado (Web) |
+| **Servidor de Identidad (IAM)** | **Keycloak 26.8.2** (OpenID Connect, Realm `lanahora`, Client `systemcore-web`, PKCE) |
+| **Control de Acceso (RBAC)** | Middleware `serverAuth.ts` con JWT **HMAC-SHA256** (`timingSafeEqual`), OTP crítico y alcances por sucursal |
+| **Enrutador Multi-Dominio** | `src/proxy.ts` (Next.js 16 Proxy con soporte estricto para `tienda.lanahora.com` y Cloudflare Zero Trust) |
+| **Framework Móvil (Monorepo)** | **Flutter 3.x / Dart 3.5+** en `apps/lanapp_distribuidora` y `apps/mi_oficina_virtual` (Ballast 2026) |
+| **Compatibilidad Móvil** | **LanApp (Distribuidoras):** iPhone iOS 15+ & Android · **Mi Oficina Virtual (Asesores):** Android & iOS |
+| **Seguridad Móvil & Webhooks** | `flutter_secure_storage`, TLS estricto (sin `MyHttpOverrides`), Webhooks dropshipping con firma **HMAC-SHA256** |
+| **Gateway ESB & Sync Bus** | RESTful JSON APIs (`/api/sync`, `/api/mobile/*`, `/api/financial/*`, `/api/health/db`) + ADB Reverse Port 3000 |
 | **Estrategia Git** | Tronco central en rama `develop` |
 
 ---

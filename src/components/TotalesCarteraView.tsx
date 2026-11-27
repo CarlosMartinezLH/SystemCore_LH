@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { UserSession } from '@/types/auth';
 import {
   TotalesCarteraSucursalItem,
@@ -36,6 +36,17 @@ export default function TotalesCarteraView({
   onNavigateToGlobal,
 }: TotalesCarteraViewProps) {
   const [data, setData] = useState<TotalesCarteraSucursalItem[]>(INITIAL_TOTALES_CARTERA);
+
+  useEffect(() => {
+    fetch('/api/financial/data?module=cartera', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.totales) && json.totales.length > 0) {
+          setData(json.totales);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [fechaVencimiento, setFechaVencimiento] = useState('2026-11-01');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSucursalId, setSelectedSucursalId] = useState<number | null>(null);

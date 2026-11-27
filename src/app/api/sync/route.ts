@@ -14,10 +14,15 @@ import {
   setMobileNotificationPermissionSync,
   recordPasarACoreSync,
   recordProspectoAPersonasSync,
+  updateDistribuidorSync,
+  addProspectSync,
+  updateProspectSync,
+  updateCreditoSync,
 } from '@/lib/store/serverSyncStore';
 import { sendAdbSystemNotification } from '@/lib/adbNotifications';
 import { sendWebPushNotification } from '@/lib/webPushService';
 import { formatMoney } from '@/lib/utils/formatters';
+import { hydrateCoreSyncFromDb, persistCoreSyncToDb } from '@/lib/db/corePersistence';
 
 // GET: Retorna todo el estado sincronizado del Core (Requiere Autenticación)
 export async function GET(req: Request) {
@@ -27,7 +32,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
 
-    const data = getServerSyncData();
+    const data = await hydrateCoreSyncFromDb(getServerSyncData());
     return NextResponse.json({
       success: true,
       data,
@@ -60,6 +65,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'CANJE_COMPLETED') {
       const result = recordCanjeSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
 
       // Despachar alerta instantánea a teléfono Samsung/Android conectado
       if (result?.notifCobro) {
@@ -88,6 +94,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'NUEVO_CLIENTE') {
       const result = recordClienteSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
       return NextResponse.json({
         success: true,
         message: 'Cliente registrado con éxito en Personas y CRM',
@@ -97,6 +104,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'UPDATE_CLIENTE') {
       const result = updateClienteSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
       return NextResponse.json({
         success: true,
         message: 'Cliente actualizado con éxito en Personas y Core',
@@ -106,6 +114,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'REGISTRAR_PAGO') {
       const result = recordPagoSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
 
       // Despachar recibo instantáneo a móvil
       const pagoTitle = '¡Abono Registrado!';
@@ -247,6 +256,46 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: result.success,
         message: result.message,
+        result,
+      });
+    }
+
+    if (action === 'UPDATE_DISTRIBUIDOR') {
+      const result = updateDistribuidorSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
+      return NextResponse.json({
+        success: true,
+        message: 'Distribuidor actualizado con éxito en Core',
+        result,
+      });
+    }
+
+    if (action === 'ADD_PROSPECT') {
+      const result = addProspectSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
+      return NextResponse.json({
+        success: true,
+        message: 'Prospecto guardado en CRM Core',
+        result,
+      });
+    }
+
+    if (action === 'UPDATE_PROSPECT') {
+      const result = updateProspectSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
+      return NextResponse.json({
+        success: true,
+        message: 'Prospecto actualizado en CRM Core',
+        result,
+      });
+    }
+
+    if (action === 'UPDATE_CREDITO') {
+      const result = updateCreditoSync(payload);
+      await persistCoreSyncToDb(getServerSyncData(), action, payload);
+      return NextResponse.json({
+        success: true,
+        message: 'Crédito actualizado en Core',
         result,
       });
     }

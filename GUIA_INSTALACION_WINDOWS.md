@@ -60,29 +60,36 @@ copy .env.example .env.local
 
 *(Si estás usando Git Bash, el comando es `cp .env.example .env.local`)*.
 
-El contenido generado en `.env.local` es:
+El archivo generado `.env.local` se crea a partir de `.env.example` (sin secretos hardcodeados en Git). Completa tus credenciales vigentes antes de habilitar integraciones externas:
 ```env
 PORT=3000
-NUBARIUM_USERNAME=lanahora
-NUBARIUM_PASSWORD=#vEJfpcF#
+DATABASE_URL="postgresql://lanahora:lanahora_core_2026@127.0.0.1:5432/lanahora_core?schema=public"
+JWT_SECRET=genera_un_secreto_criptografico_seguro_de_64_caracteres_hex
+NUBARIUM_USERNAME=tu_usuario_nubarium
+NUBARIUM_PASSWORD=tu_contraseña_nubarium
 KEYCLOAK_URL=http://localhost:8080
 KEYCLOAK_REALM=lanahora
 KEYCLOAK_CLIENT_ID=systemcore-web
-KEYCLOAK_CLIENT_SECRET=systemcore_keycloak_secret_2026
+KEYCLOAK_CLIENT_SECRET=tu_secreto_keycloak
 ```
 
 ---
 
-## 📦 4. Instalar Dependencias de Node.js
+## 📦 4. Instalar Dependencias y Preparar PostgreSQL 16 + Prisma
 
-Instala los paquetes de npm necesarios para compilar y ejecutar Next.js 16:
+Instala los paquetes de npm y genera el cliente de Prisma ORM:
 
 ```cmd
 npm install
+npm run db:generate
 ```
 
-> [!NOTE]
-> La instalación descargará Next.js 16, React 19, Lucide React, Sharp y todas las librerías del core financiero.
+Después de iniciar PostgreSQL 16 (con `docker compose up -d` en el paso 5 o con `scripts\iniciar_postgres.ps1` si usas Postgres local portable), sincroniza las tablas:
+
+```cmd
+npm run db:push
+npm run db:seed
+```
 
 ---
 
@@ -165,19 +172,22 @@ Si en la laptop con Windows también vas a ejecutar o compilar las apps móviles
 1. **Plataformas soportadas en Windows:**
    * **`LanApp` (Distribuidoras):** Puedes probarla y compilarla en **Android** (emulador o teléfono conectado por USB con Depuración activada). *(Nota: La compilación para iPhone requiere macOS/Xcode)*.
    * **`LH Asesores` (Fuerza de Ventas):** Exclusiva para **Android**.
-2. **Ubicación del código móvil:**
-   La carpeta del proyecto móvil se encuentra en la ruta hermana: `mobile_app` (o clonada en tu espacio de trabajo).
+2. **Ubicación del código móvil (monorepo `apps/`):**
+   * `apps/lanapp_distribuidora` — App Distribuidoras (LanApp)
+   * `apps/mi_oficina_virtual` — App Asesores / Coordinadores (Mi Oficina Virtual Ballast 2026)
 3. **Comandos básicos de Flutter en Windows:**
    ```bash
-   cd mobile_app
+   # LanApp Distribuidoras
+   cd apps/lanapp_distribuidora
    flutter pub get
    flutter analyze
+   flutter test
 
-   # Correr LanApp en teléfono o emulador Android:
-   flutter run --flavor lanapp -t lib/main_lanapp.dart
-
-   # Correr LH Asesores en Android:
-   flutter run --flavor asesores -t lib/main_asesores.dart
+   # Mi Oficina Virtual
+   cd ../mi_oficina_virtual
+   flutter pub get
+   flutter analyze
+   flutter test
    ```
 
 ---

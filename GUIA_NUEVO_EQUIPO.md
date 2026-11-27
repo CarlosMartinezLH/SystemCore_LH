@@ -23,8 +23,8 @@ El script `setup_linux.sh` hará todo por ti automáticamente:
 2. Instala y configura **Java OpenJDK 17** (`JAVA_HOME`).
 3. Instala **Node.js 20 LTS**.
 4. Descarga y configura **Flutter SDK**.
-5. Restaura automáticamente tu archivo `.env.local` con todas las credenciales de LanAhora (JWT, Nubarium, Keycloak, VAPID WebPush, SMTP).
-6. Instala los módulos de `npm install` y `flutter pub get`.
+5. Crea `.env.local` desde la plantilla segura `.env.example` (luego completa tus llaves reales desde tu bóveda de secretos).
+6. Instala los módulos de `npm install`, genera el cliente Prisma (`npm run db:generate`) y ejecuta `flutter pub get`.
 7. Crea un acceso directo en tu Escritorio (`LanAhora_SystemCore.desktop`) y el script `iniciar_sistema.sh`.
 
 ---
@@ -71,33 +71,18 @@ flutter build apk --debug
 
 ---
 
-## 🔑 Respaldo de Variables de Entorno (`.env.local`)
+## 🔑 Variables de Entorno (`.env.local`)
 
-El instalador `setup_linux.sh` ya lo genera automáticamente, pero se incluye aquí como respaldo:
+Por seguridad, el repositorio **no almacena contraseñas ni llaves reales**. Copia la plantilla oficial y solicita las credenciales vigentes al administrador de infraestructura:
 
 ```bash
-PORT=3000
-JWT_SECRET=lanahora_systemcore_production_hmac_secret_key_2026_saltillo
-
-ENFORCE_CLOUDFLARE_ZERO_TRUST=false
-CLOUDFLARE_ZERO_TRUST_TEAM=lanahora
-
-NUBARIUM_USERNAME=lanahora
-NUBARIUM_PASSWORD=#vEJfpcF#
-
-KEYCLOAK_URL=http://localhost:8080
-KEYCLOAK_REALM=lanahora
-KEYCLOAK_CLIENT_ID=systemcore-web
-KEYCLOAK_CLIENT_SECRET=systemcore_keycloak_secret_2026
-
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=BFDy2CwbSkeP1gE-Klz7QDteiOpVKM7JzXMuxpXbxiux_RcM3wqS9mTeKxy4tDsccW95-aa0l1CRu9FnJ59ynog
-VAPID_PRIVATE_KEY=6U5Zi8NK43BJ8cMQGoJLE0pYJ_V1ZS3nMNK2qfnMZ9E
-VAPID_SUBJECT=mailto:soporte@lanahora.com.mx
-
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=carlos_martinez@lanahora.com
-SMTP_PASS=gdlljgffdeictzie
-SMTP_FROM="LanAhora Seguridad" <carlos_martinez@lanahora.com>
+cp .env.example .env.local
 ```
+
+Variables requeridas en `.env.local`:
+- `DATABASE_URL` — Cadena de conexión a PostgreSQL 16 (`lanahora_core`)
+- `JWT_SECRET` — Secreto HMAC-SHA256 (mínimo 64 caracteres hex)
+- `NUBARIUM_USERNAME` / `NUBARIUM_PASSWORD` — Validación CURP / RENAPO / Biometría
+- `KEYCLOAK_URL` / `KEYCLOAK_REALM` / `KEYCLOAK_CLIENT_ID` / `KEYCLOAK_CLIENT_SECRET`
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`
+- `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM`

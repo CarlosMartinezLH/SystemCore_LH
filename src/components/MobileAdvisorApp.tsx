@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { UserSession } from '@/types/auth';
 import { Prospect, StageId, OriginType } from '@/types/crm';
 import SignaturePad from './SignaturePad';
+import OficinaVirtualMobilePanel from './OficinaVirtualMobilePanel';
 import {
   Smartphone,
   MapPin,
@@ -45,6 +46,7 @@ export default function MobileAdvisorApp({
   );
   const unreadAdvisorCount = advisorNotifs.filter((n) => !n.read).length;
 
+  const [appMode, setAppMode] = useState<'oficina' | 'prospeccion'>('oficina');
   const [activeTab, setActiveTab] = useState<'leads' | 'nuevo' | 'gps' | 'perfil'>('leads');
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -325,6 +327,7 @@ export default function MobileAdvisorApp({
           <button
             onClick={() => {
               handleCaptureGps();
+              setAppMode('prospeccion');
               setActiveTab('nuevo');
             }}
             className="px-3 py-1.5 bg-[#facc15] hover:bg-yellow-400 text-slate-950 rounded-xl text-xs font-black flex items-center gap-1 shadow-sm transition active:scale-95"
@@ -334,6 +337,36 @@ export default function MobileAdvisorApp({
           </button>
         </div>
 
+        {/* Mode Switch: Mi Oficina Virtual (Cartera/GPS/Cortes) vs Prospección Campo (CRM) */}
+        <div className="bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5">
+          <button
+            onClick={() => setAppMode('oficina')}
+            className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${
+              appMode === 'oficina'
+                ? 'bg-[#162A60] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Oficina Virtual (Cartera)
+          </button>
+          <button
+            onClick={() => setAppMode('prospeccion')}
+            className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${
+              appMode === 'prospeccion'
+                ? 'bg-[#2563eb] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Prospección Campo (CRM)
+          </button>
+        </div>
+
+        {appMode === 'oficina' ? (
+          <div className="flex-1 overflow-y-auto p-3.5 bg-[#f5f7fb]">
+            <OficinaVirtualMobilePanel />
+          </div>
+        ) : (
+        <>
         {/* MAIN BODY AREA (SCROLLABLE, CLEAN LIGHT BLUE BACKGROUND) */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f8faff]">
           {/* TAB: LEADS / PROSPECTOS */}
@@ -827,6 +860,8 @@ export default function MobileAdvisorApp({
             <span>Mi Perfil</span>
           </button>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

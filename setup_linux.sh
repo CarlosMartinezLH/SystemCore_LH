@@ -68,43 +68,14 @@ fi
 # Asegurar permisos de ejecución de adb sin sudo para tu usuario
 sudo usermod -aG plugdev "$USER" || true
 
-# 5. Generar archivo .env.local oficial de LanAhora con todas tus llaves
-echo "🔐 5/6 Restaurando archivo de configuración .env.local..."
-cat << 'EOF' > "$SCRIPT_DIR/.env.local"
-# Puerto de ejecución local (Next.js)
-PORT=3000
-
-# Secreto Criptográfico Institucional para Firma de Sesiones JWT (HMAC-SHA256)
-JWT_SECRET=lanahora_systemcore_production_hmac_secret_key_2026_saltillo
-
-# Perímetro y Sinergia Cloudflare Zero Trust (false en local para desarrollo)
-ENFORCE_CLOUDFLARE_ZERO_TRUST=false
-CLOUDFLARE_ZERO_TRUST_TEAM=lanahora
-
-# Credenciales de Servicio Nubarium (Validación Oficial CURP / RENAPO / Biometría)
-NUBARIUM_USERNAME=lanahora
-NUBARIUM_PASSWORD=#vEJfpcF#
-
-# Servidor de Identidad Keycloak (IAM OIDC)
-KEYCLOAK_URL=http://localhost:8080
-KEYCLOAK_REALM=lanahora
-KEYCLOAK_CLIENT_ID=systemcore-web
-KEYCLOAK_CLIENT_SECRET=systemcore_keycloak_secret_2026
-
-# Web Push VAPID Keys para Notificaciones Reales en Celulares
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=BFDy2CwbSkeP1gE-Klz7QDteiOpVKM7JzXMuxpXbxiux_RcM3wqS9mTeKxy4tDsccW95-aa0l1CRu9FnJ59ynog
-VAPID_PRIVATE_KEY=6U5Zi8NK43BJ8cMQGoJLE0pYJ_V1ZS3nMNK2qfnMZ9E
-VAPID_SUBJECT=mailto:soporte@lanahora.com.mx
-
-# Configuración de Envío Real de Correo (SMTP / Nodemailer)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=carlos_martinez@lanahora.com
-SMTP_PASS=gdlljgffdeictzie
-SMTP_FROM="LanAhora Seguridad" <carlos_martinez@lanahora.com>
-EOF
-echo "✅ .env.local creado exitosamente."
+# 5. Generar archivo .env.local a partir de la plantilla .env.example (sin secretos en Git)
+echo "🔐 5/6 Configurando archivo de entorno .env.local..."
+if [ ! -f "$SCRIPT_DIR/.env.local" ]; then
+    cp "$SCRIPT_DIR/.env.example" "$SCRIPT_DIR/.env.local"
+    echo "✅ .env.local creado desde .env.example. Completa tus llaves reales antes de producción."
+else
+    echo "ℹ️  .env.local ya existe; se conserva intacto."
+fi
 
 # 6. Instalar dependencias del proyecto Web y Flutter
 echo "⚡ 6/6 Instalando dependencias de Node.js (SystemCore_LH)..."

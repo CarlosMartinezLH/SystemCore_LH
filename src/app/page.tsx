@@ -22,7 +22,6 @@ import RHView from '@/components/RHView';
 import DispersionView from '@/components/DispersionView';
 import IntegracionesView from '@/components/IntegracionesView';
 import ConfiguracionView from '@/components/ConfiguracionView';
-import LanaTiendaAdminView from '@/components/LanaTiendaAdminView';
 import NotificationManagerView from '@/components/NotificationManagerView';
 import LanAppView from '@/components/LanAppView';
 import SoporteTicketsView from '@/components/SoporteTicketsView';
@@ -30,9 +29,17 @@ import FloatingSupportWidget from '@/components/FloatingSupportWidget';
 import BusinessRulesView from '@/components/BusinessRulesView';
 import MesaCreditoView from '@/components/MesaCreditoView';
 import GestoriaView from '@/components/GestoriaView';
-import ReportesView from '@/components/ReportesView';
-import ContabilidadView from '@/components/ContabilidadView';
-import BuzonPLDView from '@/components/BuzonPLDView';
+import ValeDigitalCanjeView from '@/components/financial/ValeDigitalCanjeView';
+import CreditosIndividualesView from '@/components/financial/CreditosIndividualesView';
+import BandejaOperacionesView from '@/components/financial/BandejaOperacionesView';
+import ValerasCambioDatosView from '@/components/financial/ValerasCambioDatosView';
+import BancosTesoreriaView from '@/components/financial/BancosTesoreriaView';
+import ReportesFinancierosView, { ReporteSuiteCategory } from '@/components/financial/ReportesFinancierosView';
+import FormatosOficialesView from '@/components/financial/FormatosOficialesView';
+import { ContabilidadAvanzadaView, PldCumplimientoExtView } from '@/components/financial/ContabilidadPldExtView';
+import ComunicacionesEncuestasView from '@/components/financial/ComunicacionesEncuestasView';
+import SistemaCatalogosUtileriasView from '@/components/financial/SistemaCatalogosUtileriasView';
+import LanaTiendaExtView from '@/components/financial/LanaTiendaExtView';
 import InactivityTimeoutModal from '@/components/InactivityTimeoutModal';
 import PerfilDistribuidorModal from '@/components/modals/PerfilDistribuidorModal';
 import { UserSession } from '@/types/auth';
@@ -68,6 +75,7 @@ function SystemCoreApp() {
   const [catalogosActiveTab, setCatalogosActiveTab] = useState<CatalogoTab>('usuarios');
   const [carteraSubModule, setCarteraSubModule] = useState<'global' | 'totales' | 'legal'>('global');
   const [carteraSubTab, setCarteraSubTab] = useState<'TODA' | 'VIGENTE' | 'ATRASO' | 'LEGAL' | 'LIQUIDADA'>('TODA');
+  const [reporteCategory, setReporteCategory] = useState<ReporteSuiteCategory>('colocacion');
   const [selectedProspectId, setSelectedProspectId] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<'kanban' | 'list'>('kanban');
   const [searchQuery, setSearchQuery] = useState('');
@@ -352,6 +360,9 @@ function SystemCoreApp() {
                 setCarteraSubTab('TODA');
               }
             }
+            if (mod === 'reportes' && subTab) {
+              setReporteCategory(subTab as ReporteSuiteCategory);
+            }
             if (subTab) {
               setCatalogosActiveTab(subTab as CatalogoTab);
             }
@@ -396,11 +407,51 @@ function SystemCoreApp() {
             ) : activeModule === 'gestoria' ? (
               <GestoriaView />
             ) : activeModule === 'reportes' ? (
-              <ReportesView />
+              <ReportesFinancierosView key={reporteCategory} initialCategory={reporteCategory} />
+            ) : activeModule === 'formatos_oficiales' ? (
+              <FormatosOficialesView />
             ) : activeModule === 'contabilidad' ? (
-              <ContabilidadView />
+              <ContabilidadAvanzadaView />
             ) : activeModule === 'pld' ? (
-              <BuzonPLDView />
+              <PldCumplimientoExtView />
+            ) : activeModule === 'vale_digital' ? (
+              <ValeDigitalCanjeView key="canje" initialTab="canje" />
+            ) : activeModule === 'simulador' ? (
+              <ValeDigitalCanjeView key="simulador" initialTab="simulador" />
+            ) : activeModule === 'creditos_individuales' ? (
+              <CreditosIndividualesView key="cartera" initialTab="cartera" />
+            ) : activeModule === 'matriz_pagos' ? (
+              <CreditosIndividualesView key="matriz" initialTab="matriz" />
+            ) : activeModule === 'bandeja_dispersiones' ? (
+              <BandejaOperacionesView key="dispersiones" initialTab="dispersiones" />
+            ) : activeModule === 'solicitudes_digitales' ? (
+              <BandejaOperacionesView key="digitales" initialTab="digitales" />
+            ) : activeModule === 'buro_credito' ? (
+              <BandejaOperacionesView key="buro" initialTab="buro" />
+            ) : activeModule === 'valeras' ? (
+              <ValerasCambioDatosView key="valeras" initialTab="valeras" />
+            ) : activeModule === 'cambio_datos' ? (
+              <ValerasCambioDatosView key="cambio_datos" initialTab="cambio_datos" />
+            ) : activeModule === 'notas_contrato' ? (
+              <ValerasCambioDatosView key="notas_contrato" initialTab="notas_contrato" />
+            ) : activeModule === 'metas_colocacion' ? (
+              <ValerasCambioDatosView key="metas" initialTab="metas" />
+            ) : activeModule === 'bancos_caja' ? (
+              <BancosTesoreriaView key="caja" initialTab="caja" />
+            ) : activeModule === 'bancos_movimientos' ? (
+              <BancosTesoreriaView key="movimientos" initialTab="movimientos" />
+            ) : activeModule === 'corte_caja' ? (
+              <BancosTesoreriaView key="corte" initialTab="corte" />
+            ) : activeModule === 'conciliacion_bancos' ? (
+              <BancosTesoreriaView key="conciliacion" initialTab="conciliacion" />
+            ) : activeModule === 'comunicaciones' ? (
+              <ComunicacionesEncuestasView />
+            ) : activeModule === 'catalogos_maestros' ? (
+              <SistemaCatalogosUtileriasView key="catalogos" initialSection="catalogos" />
+            ) : activeModule === 'parametros_sistema' ? (
+              <SistemaCatalogosUtileriasView key="parametros" initialSection="parametros" />
+            ) : activeModule === 'utilerias_admin' ? (
+              <SistemaCatalogosUtileriasView key="utilerias" initialSection="utilerias" />
             ) : activeModule === 'personas' ? (
               <PersonasView currentUser={currentUser} />
             ) : activeModule === 'coordinadores' ? (
@@ -416,11 +467,11 @@ function SystemCoreApp() {
             ) : activeModule === 'integraciones' ? (
               <IntegracionesView />
             ) : activeModule === 'configuracion' ? (
-              <div className="p-6">
+              <div className="p-6 overflow-y-auto flex-1">
                 <ConfiguracionView currentUser={currentUser} />
               </div>
             ) : activeModule === 'lanatienda' ? (
-              <LanaTiendaAdminView />
+              <LanaTiendaExtView />
             ) : activeModule === 'notificaciones' ? (
               <NotificationManagerView />
             ) : activeModule === 'reglas' ? (

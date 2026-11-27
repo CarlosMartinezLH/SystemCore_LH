@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { configuracionStore } from '@/lib/store/configuracionStore';
 import { requireAuth } from '@/lib/auth/serverAuth';
+import { withPrismaSafe } from '@/lib/db/prisma';
 
 const ADMIN_ROLES = ['ADMIN', 'DIRECTOR_GENERAL', 'ADMINISTRADOR'];
 
@@ -11,8 +12,28 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
 
-    const usuarios = configuracionStore.getUsuarios();
-    return NextResponse.json({ success: true, usuarios });
+    const dbUsuarios = await withPrismaSafe(async (db) => {
+      const rows = await db.usuarioInstitucional.findMany({ orderBy: { nombre: 'asc' } });
+      if (rows.length === 0) return null;
+      return rows.map((u, idx) => ({
+        id: u.id,
+        usuarioIdNum: idx + 1,
+        name: u.nombre,
+        username: u.email.split('@')[0],
+        email: u.email,
+        puesto: u.puesto || u.rol,
+        role: u.rol,
+        roleLabel: u.puesto || u.rol,
+        branch: u.sucursal,
+        branchScope: u.alcance as 'ALL' | 'BRANCH',
+        telefono: u.telefono || '',
+        estatus: u.estatus as 'ACTIVO' | 'INACTIVO',
+        todosLosCoordinadores: u.alcance === 'ALL',
+      }));
+    }, null);
+
+    const usuarios = dbUsuarios || configuracionStore.getUsuarios();
+    return NextResponse.json({ success: true, usuarios, source: dbUsuarios ? 'postgresql' : 'memory' });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message || 'Error al obtener usuarios' },

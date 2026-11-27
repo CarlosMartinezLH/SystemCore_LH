@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { UserSession } from '@/types/auth';
 import {
   CarteraLegalItem,
@@ -44,6 +44,18 @@ export default function GlobalCarteraLegalView({
   currentUser,
 }: GlobalCarteraLegalViewProps) {
   const [legalData, setLegalData] = useState<CarteraLegalItem[]>(INITIAL_CARTERA_LEGAL);
+
+  useEffect(() => {
+    fetch('/api/financial/data?module=cartera', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.legal) && json.legal.length > 0) {
+          setLegalData(json.legal);
+          setSelectedRowId(json.legal[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [selectedFecha, setSelectedFecha] = useState('2026-11-18');
   const [searchGlobal, setSearchGlobal] = useState('');
   const [selectedRowId, setSelectedRowId] = useState<string>('leg-1');

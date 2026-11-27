@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   BarChart3,
   Search,
@@ -266,6 +266,19 @@ const CLASIFICACIONES_DISPONIBLES = [
 ];
 
 export default function ReportesView() {
+  const [colocacionRows, setColocacionRows] = useState<ColocacionDistribuidorItem[]>(INITIAL_COLOCACION_DISTRIBUIDORES);
+
+  useEffect(() => {
+    fetch('/api/financial/data?module=reportes', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && Array.isArray(json.colocacion) && json.colocacion.length > 0) {
+          setColocacionRows(json.colocacion);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Filtros del Reporte
   const [fechaInicial, setFechaInicial] = useState('01/11/2026');
   const [fechaFinal, setFechaFinal] = useState('30/11/2026');
@@ -321,7 +334,7 @@ export default function ReportesView() {
 
   // Filtered List
   const filteredData = useMemo(() => {
-    return INITIAL_COLOCACION_DISTRIBUIDORES.filter((item) => {
+    return colocacionRows.filter((item) => {
       // Classification filter
       if (selectedClasificaciones.length > 0) {
         const matchesClass = item.creditoClasificacion.some((c) =>
@@ -345,7 +358,7 @@ export default function ReportesView() {
       }
       return true;
     });
-  }, [selectedClasificaciones, searchFilter]);
+  }, [colocacionRows, selectedClasificaciones, searchFilter]);
 
   // Grouped Hierarchically by Coordinador -> Sucursal
   const groupedData = useMemo(() => {

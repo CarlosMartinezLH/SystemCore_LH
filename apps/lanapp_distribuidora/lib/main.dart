@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'services/core_api_service.dart';
+import 'screens/lanapp_parity_sheets.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +45,7 @@ class MainNavigationShell extends StatefulWidget {
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final CoreApiService _coreApi = CoreApiService();
   int _currentIndex = 0;
   int _selectedFilterPill = 0; // 0: Mis Vales, 1: LanaTienda, 2: Cobranza (Relación), 3: Lanapuntos
 
@@ -1360,11 +1363,38 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ),
             ListTile(
               leading: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF162A60)),
-              title: const Text('Valera Digital', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: const Text('86 folios electrónicos disponibles'),
+              title: const Text('Valeras Físicas y Digitales', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              subtitle: const Text('86 folios digitales • Cancelar/Bloquear vale'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Valera Digital: 86 folios activos.')));
+                showValerasYCancelacionSheet(context, _coreApi, 1004);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.calendar_month_outlined, color: Color(0xFF2563EB)),
+              title: const Text('Calendario de Cortes (8 y 23)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              subtitle: const Text('Fechas quincenales y pronto pago'),
+              onTap: () {
+                Navigator.pop(context);
+                showCalendarioCortesSheet(context, _coreApi);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.local_shipping_outlined, color: Color(0xFF0284C7)),
+              title: const Text('Mis Ventas y Pedidos LanaTienda', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              subtitle: const Text('Seguimiento de órdenes y guías'),
+              onTap: () {
+                Navigator.pop(context);
+                showMisVentasTiendaSheet(context, _coreApi, 1004);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.badge_outlined, color: Color(0xFF162A60)),
+              title: const Text('Expediente Cliente 360° / KYC', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              subtitle: const Text('5 secciones, bloqueo y CURP proxy seguro'),
+              onTap: () {
+                Navigator.pop(context);
+                showCliente360Sheet(context, _coreApi);
               },
             ),
             const Divider(),
@@ -1378,9 +1408,13 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.lock_outline, color: Colors.black54),
-              title: const Text('Seguridad y PIN de Acceso', style: TextStyle(fontSize: 13)),
-              onTap: () => Navigator.pop(context),
+              leading: const Icon(Icons.lock_outline, color: Color(0xFF162A60)),
+              title: const Text('Acceso Seguro, OTP y Contacto', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              subtitle: const Text('Activar cuenta o restablecer contraseña'),
+              onTap: () {
+                Navigator.pop(context);
+                showAccesoSeguroSheet(context, _coreApi);
+              },
             ),
             ListTile(
               leading: const Icon(Icons.exit_to_app_rounded, color: Colors.red),
@@ -1925,8 +1959,8 @@ class DashboardHomeView extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        width: 250,
-        padding: const EdgeInsets.all(18),
+        width: 262,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: isPrimary
               ? const LinearGradient(
@@ -1956,19 +1990,22 @@ class DashboardHomeView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    dateTag,
-                    style: const TextStyle(
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFFFACC15),
-                      letterSpacing: 0.5,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      dateTag,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFFFACC15),
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                 ),

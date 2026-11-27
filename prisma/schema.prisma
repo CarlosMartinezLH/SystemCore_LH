@@ -1,0 +1,362 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// === ESTADO SINCRONIZADO SNAPSHOT (100% lossless hydration para stores) ===
+model CoreSnapshot {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+// === CONFIGURACIÓN INSTITUCIONAL ===
+model Sucursal {
+  id          String   @id
+  clave       String   @unique
+  nombre      String
+  estado      String   @default("Coahuila")
+  gerente     String?
+  direccion   String?
+  telefono    String?
+  estatus     String   @default("ACTIVA")
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UsuarioInstitucional {
+  id          String   @id
+  nombre      String
+  email       String   @unique
+  puesto      String?
+  rol         String
+  sucursal    String
+  alcance     String   @default("BRANCH")
+  telefono    String?
+  estatus     String   @default("ACTIVO")
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// === PADRÓN CENTRAL CORE ===
+model Persona {
+  personaId          Int      @id
+  nombre             String
+  apellidoPaterno    String
+  apellidoMaterno    String   @default("")
+  curp               String   @unique
+  rfc                String   @default("")
+  categoria          String   @default("CF")
+  telefono           String?
+  direccion          String?
+  buroInternoEstatus String   @default("NORMAL")
+  pagareEstatusId    String   @default("NO DEFINIDO")
+  pagareCantidad     Float    @default(0)
+  isDistribuidor     Boolean  @default(false)
+  distribuidorId     Int?
+  scoreBuro          Int?
+  payload            Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([categoria])
+  @@index([distribuidorId])
+}
+
+model Distribuidor {
+  noDist               Int      @id
+  nombreDistribuidor   String
+  sucursal             String
+  zona                 String   @default("ZONA A")
+  subzona              String   @default("")
+  coordinador          String   @default("")
+  estatus              String   @default("ACTIVO")
+  nivel                String   @default("BRONCE")
+  personaId            Int
+  curp                 String
+  telefono             String   @default("")
+  creditoLimite        Float    @default(0)
+  saldoActual          Float    @default(0)
+  disponible           Float    @default(0)
+  lineaLanaTienda      Float    @default(15000)
+  disponibleLanaTienda Float    @default(15000)
+  lineaPersonal        Float    @default(10000)
+  disponiblePersonal   Float    @default(10000)
+  tieneLanaApp         Boolean  @default(true)
+  lanapuntos           Int      @default(0)
+  payload              Json?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([sucursal])
+  @@index([estatus])
+}
+
+model ProspectoCrm {
+  id                 String   @id
+  opportunityName    String
+  stage              String
+  firstName          String
+  lastName           String
+  phone              String   @default("")
+  curp               String   @default("")
+  origin             String   @default("")
+  advisorName        String   @default("")
+  salesTeam          String   @default("")
+  city               String   @default("")
+  corePersonaId      Int?
+  coreDistribuidorId Int?
+  payload            Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([stage])
+}
+
+// === CRÉDITOS, DISPERSIONES Y PAGOS ===
+model Credito {
+  creditoId          String   @id
+  noVale             String
+  noDist             Int
+  distribuidorNombre String
+  clienteNombre      String
+  monto              Float
+  saldo              Float
+  estatus            String   @default("VIGENTE")
+  fechaOtorgamiento  String
+  quincenasPlazo     Int      @default(12)
+  sucursal           String   @default("SALTILLO")
+  payload            Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([noDist])
+  @@index([estatus])
+}
+
+model DispersionStp {
+  id           String   @id
+  folioSTP     String   @unique
+  claveRastreo String
+  creditoId    String
+  beneficiario String
+  curp         String   @default("")
+  clabe        String
+  banco        String
+  monto        Float
+  fechaHora    String
+  estatus      String   @default("LIQUIDADO")
+  concepto     String   @default("")
+  createdAt    DateTime @default(now())
+
+  @@index([creditoId])
+}
+
+model Pago {
+  id                 String   @id
+  folio              String
+  noDist             Int
+  distribuidorNombre String
+  monto              Float
+  medioPago          String
+  referencia         String
+  fechaHora          String
+  estatus            String   @default("APLICADO")
+  createdAt          DateTime @default(now())
+
+  @@index([noDist])
+}
+
+// === MÓDULOS FINANCIAL (VALERAS, BURÓ, BANCOS, CAJA, CONCILIACIÓN, PARÁMETROS) ===
+model Valera {
+  id                 String   @id
+  serie              String
+  folioInicial       Int
+  folioFinal         Int
+  cantidadVales      Int
+  valesUsados        Int      @default(0)
+  valesCancelados    Int      @default(0)
+  sucursal           String
+  noDist             Int?
+  distribuidorNombre String?
+  estatus            String   @default("EN_ALMACEN")
+  fechaRegistro      String
+  notas              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model SolicitudBuro {
+  id             String   @id
+  folio          String   @unique
+  personaId      Int
+  nombreCompleto String
+  curp           String
+  rfc            String
+  telefono       String
+  sucursal       String
+  tipoPersona    String
+  nipEnviado     Boolean  @default(false)
+  nipConfirmado  Boolean  @default(false)
+  estatus        String   @default("PENDIENTE_NIP")
+  scoreBuro      Int?
+  mopMaximo      String?
+  dictamen       String?
+  perfilAsignado String?
+  analista       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model NotaContrato {
+  id                 String   @id
+  contratoId         Int
+  noDist             Int
+  distribuidorNombre String
+  sucursal           String
+  coordinador        String
+  tipoNota           String
+  comentario         String
+  usuario            String
+  fechaHora          String
+  lat                Float?
+  lng                Float?
+  montoPromesa       Float?
+  fechaPromesa       String?
+  createdAt          DateTime @default(now())
+
+  @@index([noDist])
+}
+
+model CuentaBancaria {
+  id           String   @id
+  clave        String   @unique
+  banco        String
+  alias        String
+  numeroCuenta String
+  clabe        String
+  sucursal     String
+  tipo         String
+  saldoActual  Float    @default(0)
+  estatus      String   @default("ACTIVA")
+  updatedAt    DateTime @updatedAt
+}
+
+model MovimientoBanco {
+  id             String   @id
+  folio          String   @unique
+  fecha          String
+  cuentaId       String
+  cuentaAlias    String
+  tipo           String
+  rubro          String
+  sucursal       String
+  concepto       String
+  referencia     String
+  monto          Float
+  saldoPosterior Float
+  usuario        String
+  estatus        String   @default("APLICADO")
+  createdAt      DateTime @default(now())
+
+  @@index([cuentaId])
+}
+
+model CorteCaja {
+  id                   String   @id
+  folio                String   @unique
+  fecha                String
+  sucursal             String
+  cuentaCaja           String
+  cajero               String
+  totalEfectivoContado Float
+  totalSistemaEsperado Float
+  diferencia           Float
+  denominaciones       Json
+  estatus              String   @default("CERRADO")
+  polizaGenerada       Boolean  @default(true)
+  createdAt            DateTime @default(now())
+}
+
+model PagoConciliacion {
+  id                 String   @id
+  canal              String
+  referencia         String
+  fechaPago          String
+  noDist             Int
+  distribuidorNombre String
+  sucursal           String
+  monto              Float
+  comisionCanal      Float    @default(0)
+  estatus            String   @default("PENDIENTE")
+  archivoOrigen      String
+  createdAt          DateTime @default(now())
+
+  @@index([canal])
+  @@index([estatus])
+}
+
+model ParametroGlobal {
+  clave              String   @id
+  categoria          String
+  descripcion        String
+  valor              String
+  editable           Boolean  @default(true)
+  ultimaModificacion String
+  modificadoPor      String
+  updatedAt          DateTime @updatedAt
+}
+
+// === LANATIENDA, NOTIFICACIONES Y APP MÓVIL ===
+model TiendaPedido {
+  id              String   @id
+  folio           String   @unique
+  distribuidoraId String
+  clienteNombre   String
+  sku             String
+  productoNombre  String
+  precioContado   Float
+  pagoQuincenal   Float
+  estatus         String   @default("PENDIENTE_MESA")
+  guiaEnvio       String?
+  payload         Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NotificacionMovil {
+  id            String   @id
+  title         String
+  body          String
+  category      String
+  target        String
+  targetId      Int?
+  recipientName String?
+  amount        Float?
+  folio         String?
+  read          Boolean  @default(false)
+  meta          Json?
+  createdAt     DateTime @default(now())
+}
+
+model VisitaMovilGps {
+  id            String   @id
+  folioQr       String   @unique
+  noDist        Int
+  tipoGestionId Int
+  lat           Float
+  lng           Float
+  montoPromesa  Float    @default(0)
+  fechaPromesa  String?
+  observaciones String   @default("")
+  usuario       String   @default("Oficina Virtual")
+  createdAt     DateTime @default(now())
+
+  @@index([noDist])
+}
