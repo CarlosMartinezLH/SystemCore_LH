@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { tiendaStore } from '@/lib/store/tiendaStore';
 import { requireAuth } from '@/lib/auth/serverAuth';
 import { withPrismaSafe } from '@/lib/db/prisma';
+import { checkAntiSpam } from '@/lib/security/antiSpam';
 
 export async function GET(req: Request) {
   try {
@@ -45,7 +46,7 @@ export async function GET(req: Request) {
             precio: r.precioContado,
             pagoQuincenal: r.pagoQuincenal,
             cantidad: 1,
-            imagen: '/tienda/banners/banner_3.png',
+            imagen: '/tienda/banners/banner_3.webp',
           },
           plazos: 16,
           tipoEntrega: 'DOMICILIO',
@@ -90,6 +91,10 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
+    const spam = checkAntiSpam(req, body, { scope: 'tienda-pedidos', maxRequests: 20, windowMs: 60_000 });
+    if (spam.blocked) {
+      return NextResponse.json({ success: false, error: spam.reason }, { status: spam.status });
+    }
     const {
       distribuidoraId,
       distribuidoraNombre,

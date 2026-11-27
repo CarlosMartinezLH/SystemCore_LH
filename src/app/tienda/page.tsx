@@ -181,20 +181,20 @@ function TiendaCoreContent() {
     }
   }, [refSku, products]);
 
-  // System Core Panoramic Banners
+  // System Core Panoramic Banners (compressed WebP — >93% lighter than raw PNG)
   const banners = [
     {
-      src: '/tienda/banners/banner_1.png',
+      src: '/tienda/banners/banner_1.webp',
       alt: 'Equipa tu Hogar y Familia sin Enganche - Financiera LanAhora',
       categoria: 'TODOS',
     },
     {
-      src: '/tienda/banners/banner_2.png',
+      src: '/tienda/banners/banner_2.webp',
       alt: 'Smart TV, Computadoras y Audio a 16 Quincenas Fijas',
       categoria: 'Electrónica y Smart Home',
     },
     {
-      src: '/tienda/banners/banner_3.png',
+      src: '/tienda/banners/banner_3.webp',
       alt: 'Minisplits Inverter y Climatización - Entrega Inmediata',
       categoria: 'Hogar y Cocina',
     },
@@ -1248,6 +1248,8 @@ function TiendaCoreContent() {
                           <img
                             src={product.imagen}
                             alt={product.nombre}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
 
@@ -1405,7 +1407,9 @@ function TiendaCoreContent() {
                       >
                         <img
                           src={selectedProduct.imagen}
-                          alt=""
+                          alt={`${selectedProduct.nombre} — vista ${idx + 1}`}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-contain"
                         />
                       </button>
@@ -2344,24 +2348,18 @@ function TiendaCoreContent() {
                 </li>
                 <li>
                   <a
-                    href="https://lanahora.com/aviso-privacidad/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-blue-600 transition flex items-center gap-1.5"
+                    href="/privacidad"
+                    className="text-slate-700 hover:text-blue-700 transition flex items-center gap-1.5"
                   >
-                    <span>Aviso de privacidad</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400" />
+                    <span>Aviso de privacidad y cookies</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href="https://tienda.lanahora.com/#"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-blue-600 transition flex items-center gap-1.5"
+                    href="/aviso-legal"
+                    className="text-slate-700 hover:text-blue-700 transition flex items-center gap-1.5"
                   >
-                    <span>Términos y condiciones</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400" />
+                    <span>Aviso legal y términos de uso</span>
                   </a>
                 </li>
               </ul>
@@ -2421,17 +2419,19 @@ function TiendaCoreContent() {
             </div>
           </div>
 
-          <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[10px]">
-            <p>© 2026 Financiera LanAhora S.A.P.I. de C.V. SOFOM E.N.R. Más de 1000 distribuidoras autorizadas.</p>
-            <div className="flex gap-4">
-              <a href="https://lanahora.com/aviso-privacidad/" target="_blank" rel="noreferrer" className="hover:underline">
-                Aviso de Privacidad
+          <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-600 text-xs">
+            <p>© 2026 Financiera LanAhora (Solu Regio S.A. de C.V., SOFOM E.N.R.). Más de 1,000 distribuidoras autorizadas.</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a href="/privacidad" className="text-slate-700 hover:text-blue-700 underline">
+                Política de Privacidad
               </a>
-              <span>•</span>
-              <span>Términos y Condiciones</span>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
+              <a href="/aviso-legal" className="text-slate-700 hover:text-blue-700 underline">
+                Aviso Legal
+              </a>
+              <span aria-hidden="true">•</span>
               <span>CONDUSEF</span>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
               <span>CNBV</span>
             </div>
           </div>

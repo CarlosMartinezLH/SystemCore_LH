@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpStore';
+import { checkAntiSpam } from '@/lib/security/antiSpam';
 
 /**
  * Restablecimiento Seguro de Contraseña (Reemplaza Usuario/restablece basado solo en DOB)
@@ -7,6 +8,10 @@ import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpSt
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const spam = checkAntiSpam(req, body, { scope: 'auth-reset', maxRequests: 8, windowMs: 60_000 });
+    if (spam.blocked) {
+      return NextResponse.json({ success: false, error: spam.reason }, { status: spam.status });
+    }
     const { step = 'request_otp', identifier, otpCode, newPassword } = body;
 
     if (!identifier) {

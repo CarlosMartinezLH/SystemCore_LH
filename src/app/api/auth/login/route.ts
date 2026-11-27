@@ -3,6 +3,7 @@ import { INSTITUTIONAL_USERS, UserSession, UserRole, SecurityAuditRecord } from 
 import { verifyTOTP } from '@/lib/auth/totpService';
 import { generateCriticalOtp, verifyCriticalOtp, maskEmail } from '@/lib/auth/criticalOtpStore';
 import { signSessionToken } from '@/lib/auth/serverAuth';
+import { checkAntiSpam } from '@/lib/security/antiSpam';
 
 const KEYCLOAK_URL = process.env.KEYCLOAK_URL || 'http://localhost:8080';
 const KEYCLOAK_REALM = process.env.KEYCLOAK_REALM || 'lanahora';
@@ -86,6 +87,10 @@ function logSecurityEvent(
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    const spam = checkAntiSpam(req, body, { scope: 'auth-login', maxRequests: 25, windowMs: 60_000 });
+    if (spam.blocked) {
+      return NextResponse.json({ success: false, error: spam.reason }, { status: spam.status });
+    }
     const {
       step = 'credentials',
       email,

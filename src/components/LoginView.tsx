@@ -711,6 +711,17 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
               </button>
             </div>
           )}
+
+          {/* Enlaces legales (Aviso Legal y Política de Privacidad) */}
+          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] text-slate-600">
+            <a href="/aviso-legal" className="hover:text-slate-900 underline">
+              Aviso Legal
+            </a>
+            <span aria-hidden="true">•</span>
+            <a href="/privacidad" className="hover:text-slate-900 underline">
+              Política de Privacidad
+            </a>
+          </div>
         </div>
       </div>
 

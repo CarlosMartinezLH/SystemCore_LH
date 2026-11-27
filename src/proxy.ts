@@ -10,13 +10,38 @@ const ALLOWED_TIENDA_HOSTS = [
   'tienda.local',
 ];
 
+function isLocalHost(host: string): boolean {
+  return (
+    host.startsWith('localhost') ||
+    host.startsWith('127.0.0.1') ||
+    host.startsWith('[::1]') ||
+    host.endsWith('.local') ||
+    host.includes('.localhost')
+  );
+}
+
 export default function proxy(request: NextRequest) {
-  // Extraer y sanitizar host (remover puertos extraños y caracteres no válidos)
+  // Extraer y sanitizar host
   const rawHost = (request.headers.get('host') || '').toLowerCase().trim();
   const rawFwdHost = (request.headers.get('x-forwarded-host') || '').toLowerCase().trim();
   const effectiveHost = rawFwdHost || rawHost;
 
   const { pathname, search } = request.nextUrl;
+
+  // 0. Forzar HTTPS en producción (excluyendo entornos locales de desarrollo)
+  const forwardedProto = (request.headers.get('x-forwarded-proto') || '').toLowerCase().trim();
+  const forceHttps =
+    (process.env.NODE_ENV === 'production' || process.env.FORCE_HTTPS === 'true') &&
+    !isLocalHost(effectiveHost) &&
+    (forwardedProto === 'http' || (!forwardedProto && request.nextUrl.protocol === 'http:'));
+
+  if (forceHttps) {
+    const httpsUrl = new URL(request.url);
+    httpsUrl.protocol = 'https:';
+    const redirectRes = NextResponse.redirect(httpsUrl, 301);
+    applySecurityHeaders(redirectRes);
+    return redirectRes;
+  }
 
   // 1. Sinergia y Validación de Perímetro Cloudflare Zero Trust
   // Activo en producción o cuando se defina ENFORCE_CLOUDFLARE_ZERO_TRUST=true
@@ -24,11 +49,16 @@ export default function proxy(request: NextRequest) {
     process.env.ENFORCE_CLOUDFLARE_ZERO_TRUST === 'true' ||
     (process.env.NODE_ENV === 'production' && Boolean(process.env.CLOUDFLARE_ZERO_TRUST_TEAM));
 
-  if (isZeroTrustEnforced && !pathname.startsWith('/_next') && !pathname.startsWith('/favicon')) {
+  if (
+    isZeroTrustEnforced &&
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/favicon') &&
+    pathname !== '/robots.txt' &&
+    pathname !== '/sitemap.xml'
+  ) {
     const cfJwtAssertion = request.headers.get('cf-access-jwt-assertion');
     const cfEmail = request.headers.get('cf-access-authenticated-user-email');
 
-    // Bloquear intentos de bypass directo al servidor de origen
     if (!cfJwtAssertion) {
       return new NextResponse(
         JSON.stringify({
@@ -42,7 +72,6 @@ export default function proxy(request: NextRequest) {
       );
     }
 
-    // Validar dominio corporativo inyectado por la identidad de Cloudflare
     if (cfEmail && !cfEmail.endsWith('@lanahora.com') && !cfEmail.endsWith('@lanahora.com.mx')) {
       return new NextResponse(
         JSON.stringify({
@@ -57,13 +86,15 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  // 2. Static assets and internal api requests should pass through with security headers
+  // 2. Static assets, SEO files, and internal api requests pass through with security headers
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
     pathname.startsWith('/tienda/banners') ||
     pathname.startsWith('/images') ||
     pathname.startsWith('/favicon') ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
     pathname.includes('.')
   ) {
     const res = NextResponse.next();
@@ -79,11 +110,13 @@ export default function proxy(request: NextRequest) {
   let response = NextResponse.next();
 
   if (isTiendaDomain) {
-    // If accessing root on tienda subdomain, rewrite to /tienda
     if (pathname === '/') {
       response = NextResponse.rewrite(new URL(`/tienda${search}`, request.url));
-    } else if (!pathname.startsWith('/tienda')) {
-      // If not already prefixed with /tienda, rewrite to /tienda/...
+    } else if (
+      !pathname.startsWith('/tienda') &&
+      pathname !== '/aviso-legal' &&
+      pathname !== '/privacidad'
+    ) {
       response = NextResponse.rewrite(new URL(`/tienda${pathname}${search}`, request.url));
     }
   }
