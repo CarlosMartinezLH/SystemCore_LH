@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home, ShoppingBag, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
 
 export default function NotFound() {
   return (
@@ -17,24 +17,17 @@ export default function NotFound() {
         <div className="space-y-2">
           <h1 className="text-2xl font-extrabold text-slate-900">No encontramos esta ruta</h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Es posible que el enlace haya cambiado o que la dirección esté incompleta. Elige a dónde deseas continuar:
+            Es posible que el enlace haya cambiado o que la dirección esté incompleta.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        <div className="pt-1">
           <Link
             href="/"
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#132A60] hover:bg-blue-900 text-white text-sm font-bold transition shadow-xs"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#132A60] hover:text-blue-700 underline underline-offset-4 transition"
           >
-            <Home className="w-4 h-4" />
-            <span>Ir a SystemCore</span>
-          </Link>
-          <Link
-            href="/tienda"
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-bold transition border border-slate-300"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Ir a LanaTienda</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Volver al inicio</span>
           </Link>
         </div>
 

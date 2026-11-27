@@ -28,12 +28,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "LanAhora SystemCore — Sistema Central & Originación",
+    default: "Financiera LanAhora — Plataforma Digital",
     template: "%s | Financiera LanAhora",
   },
   description:
-    "Plataforma central de crédito por vales digitales, red de distribuidoras, LanaTienda a 16 quincenas y dispersión SPEI de Financiera LanAhora (SOFOM E.N.R.).",
-  applicationName: "LanAhora SystemCore",
+    "Plataforma central de crédito por vales digitales, red de distribuidoras y dispersión SPEI de Financiera LanAhora (SOFOM E.N.R.).",
+  applicationName: "Financiera LanAhora",
   keywords: [
     "Financiera LanAhora",
     "crédito por vales",
@@ -49,15 +49,15 @@ export const metadata: Metadata = {
     locale: "es_MX",
     url: SITE_URL,
     siteName: "Financiera LanAhora",
-    title: "LanAhora SystemCore — Crédito por Vales y LanaTienda",
+    title: "Financiera LanAhora — Plataforma Digital",
     description:
-      "Plataforma financiera y tienda en línea a 16 quincenas fijas de Financiera LanAhora (SOFOM E.N.R.).",
+      "Plataforma de crédito por vales digitales y red de distribuidoras de Financiera LanAhora (SOFOM E.N.R.).",
     images: [{ url: "/lanahora-logo.png", width: 512, height: 512, alt: "Financiera LanAhora" }],
   },
   twitter: {
     card: "summary",
-    title: "Financiera LanAhora — SystemCore & LanaTienda",
-    description: "Crédito por vales digitales y LanaTienda a 16 quincenas fijas.",
+    title: "Financiera LanAhora — Plataforma Digital",
+    description: "Plataforma de crédito por vales digitales de Financiera LanAhora (SOFOM E.N.R.).",
     images: ["/lanahora-logo.png"],
   },
   manifest: "/manifest.json",

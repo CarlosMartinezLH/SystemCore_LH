@@ -6,7 +6,7 @@ import WhatsAppFloatingButton from '@/components/WhatsAppFloatingButton';
 export const metadata: Metadata = {
   title: 'Política de Privacidad',
   description:
-    'Aviso de Privacidad Integral (LFPDPPP) y política de cookies de Financiera LanAhora (SOFOM E.N.R.), SystemCore y LanaTienda.',
+    'Aviso de Privacidad Integral (LFPDPPP) y política de cookies de Financiera LanAhora (SOFOM E.N.R.).',
   alternates: { canonical: '/privacidad' },
 };
 
@@ -23,11 +23,11 @@ export default function PrivacidadPage() {
             </div>
           </div>
           <Link
-            href="/tienda"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-lg transition"
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white underline underline-offset-4 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Volver a LanaTienda</span>
+            <span>Volver al inicio</span>
           </Link>
         </div>
       </header>

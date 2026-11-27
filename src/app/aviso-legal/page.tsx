@@ -23,11 +23,11 @@ export default function AvisoLegalPage() {
             </div>
           </div>
           <Link
-            href="/tienda"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-lg transition"
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white underline underline-offset-4 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Volver a LanaTienda</span>
+            <span>Volver al inicio</span>
           </Link>
         </div>
       </header>
@@ -39,7 +39,7 @@ export default function AvisoLegalPage() {
             <h2 className="text-base sm:text-lg font-bold">1. Identidad del Titular</h2>
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
-            Las plataformas digitales <strong>LanAhora SystemCore</strong> y <strong>LanaTienda</strong> son operadas por{' '}
+            Esta plataforma digital es operada por{' '}
             <strong>Financiera LanAhora / Solu Regio S.A. de C.V., SOFOM, E.N.R.</strong>, con domicilio matriz en{' '}
             <strong>C. Hidalgo #382 Nte., Col. Centro, C.P. 25000, Saltillo, Coahuila, México</strong>.
           </p>
@@ -58,7 +58,7 @@ export default function AvisoLegalPage() {
           </div>
           <ul className="list-disc pl-5 space-y-2 text-sm text-slate-700 leading-relaxed">
             <li>
-              El acceso a <strong>SystemCore</strong> está restringido a personal autorizado y distribuidoras acreditadas de LanAhora.
+              El acceso a la plataforma administrativa está restringido a personal autorizado y distribuidoras acreditadas de LanAhora.
               Todo intento de acceso no autorizado es registrado y auditado.
             </li>
             <li>
