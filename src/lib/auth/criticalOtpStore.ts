@@ -50,10 +50,19 @@ export async function generateCriticalOtp(
   });
 
   // Enviar correo real a través del servicio SMTP
+  const friendlyTitle =
+    action === 'LOGIN'
+      ? 'Inicio de Sesión'
+      : action.startsWith('RESTABLECER_CONTRASENA')
+      ? 'Restablecimiento de Contraseña'
+      : action.startsWith('ACTIVAR_CUENTA')
+      ? 'Activación de Cuenta'
+      : action;
+
   await sendOtpEmail({
     to: normalizedEmail,
     code,
-    actionTitle: action === 'LOGIN' ? 'Inicio de Sesión' : action,
+    actionTitle: friendlyTitle,
     actionDetails: details,
   });
 

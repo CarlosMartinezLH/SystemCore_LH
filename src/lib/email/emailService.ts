@@ -12,7 +12,7 @@ interface SendOtpEmailParams {
 export async function sendOtpEmail({
   to,
   code,
-  actionTitle = 'Inicio de Sesión en SystemCore',
+  actionTitle = 'Inicio de Sesión en Financiera LanAhora',
   actionDetails = 'Acceso a la plataforma institucional',
 }: SendOtpEmailParams): Promise<{ success: boolean; error?: string }> {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
@@ -85,9 +85,9 @@ export async function sendOtpEmail({
         <!-- Tarjeta Principal -->
         <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 500px; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);">
           
-          <!-- Barra de Acento Superior Corporativo -->
+          <!-- Barra de Acento Superior Corporativo (Manual de Identidad LanAhora) -->
           <tr>
-            <td style="height: 5px; background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 35%, #f59e0b 70%, #10b981 100%);"></td>
+            <td style="height: 6px; background: linear-gradient(90deg, #0065b0 0%, #0065b0 65%, #fec62c 65%, #fec62c 88%, #43af37 88%, #43af37 100%);"></td>
           </tr>
 
           <!-- Header con Logo Oficial LanAhora -->
@@ -96,9 +96,9 @@ export async function sendOtpEmail({
               ${
                 hasLogo
                   ? `<img src="cid:lanahoraLogo" alt="LanAhora" width="175" style="display: block; max-width: 175px; height: auto; border: 0;" />`
-                  : `<div style="font-size: 22px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px;">LanAhora <span style="color: #f59e0b;">SystemCore</span></div>`
+                  : `<div style="font-size: 22px; font-weight: 900; color: #0065b0; letter-spacing: -0.5px;">Financiera <span style="color: #fec62c;">LanAhora</span></div>`
               }
-              <div style="display: inline-block; margin-top: 12px; padding: 4px 12px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px; font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 0.8px; text-transform: uppercase;">
+              <div style="display: inline-block; margin-top: 12px; padding: 4px 12px; background-color: #edf6fc; border: 1px solid #d4e9f9; border-radius: 9999px; font-size: 10px; font-weight: 700; color: #0065b0; letter-spacing: 0.8px; text-transform: uppercase;">
                 🔒 Seguridad Institucional · OTP
               </div>
             </td>
@@ -108,12 +108,12 @@ export async function sendOtpEmail({
           <tr>
             <td style="padding: 28px 32px 20px 32px; text-align: center;">
               
-              <h1 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 8px 0; letter-spacing: -0.3px;">
-                Código de Autorización Requerido
+              <h1 style="font-size: 20px; font-weight: 800; color: #0065b0; margin: 0 0 8px 0; letter-spacing: -0.3px;">
+                Código de Verificación
               </h1>
               
               <p style="font-size: 13px; line-height: 1.5; color: #475569; margin: 0 0 20px 0;">
-                Para confirmar la operación <strong style="color: #0f172a;">${actionTitle}</strong> en la plataforma <strong style="color: #0f172a;">SystemCore</strong>, introduce el siguiente código de 6 dígitos:
+                Para confirmar la operación <strong style="color: #0f172a;">${actionTitle}</strong> en <strong style="color: #0065b0;">Financiera LanAhora</strong>, introduce el siguiente código de 6 dígitos:
               </p>
 
               <!-- Tabla de Token Bancario (6 celdas individuales) -->
@@ -157,11 +157,11 @@ export async function sendOtpEmail({
           <!-- Footer Institucional -->
           <tr>
             <td style="background-color: #f8fafc; border-top: 1px solid #f1f5f9; padding: 20px 32px; text-align: center;">
-              <p style="font-size: 11px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">
-                LanAhora — ¡En Ti confiamos!
+              <p style="font-size: 11px; font-weight: 700; color: #0065b0; margin: 0 0 4px 0;">
+                Financiera LanAhora — ¡en Ti confiamos!
               </p>
-              <p style="font-size: 10px; color: #94a3b8; line-height: 1.4; margin: 0 0 8px 0;">
-                Corporativo Saltillo, Coahuila · México · Plataforma Central SystemCore 2.0
+              <p style="font-size: 10px; color: #64748b; line-height: 1.4; margin: 0 0 8px 0;">
+                Corporativo Saltillo, Coahuila · México · Plataforma Digital LanAhora
               </p>
               <p style="font-size: 9px; color: #cbd5e1; margin: 0;">
                 Este es un mensaje institucional cifrado generado automáticamente. Por favor no respondas a este correo.

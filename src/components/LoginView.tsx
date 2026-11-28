@@ -24,8 +24,8 @@ interface LoginViewProps {
 }
 
 export default function LoginView({ onLoginSuccess }: LoginViewProps) {
-  // Navigation Steps: 'credentials' -> '2fa_totp' | 'reset_request' -> 'reset_confirm'
-  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp' | 'reset_request' | 'reset_confirm'>('credentials');
+  // Navigation Steps: 'credentials' -> '2fa_totp' | 'reset_request' -> 'reset_verify_otp' -> 'reset_new_password'
+  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp' | 'reset_request' | 'reset_verify_otp' | 'reset_new_password'>('credentials');
 
   // Step 1: Credentials State (sin credenciales precargadas en producción)
   const [email, setEmail] = useState('');
@@ -34,14 +34,16 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   const [isTurnstileVerified, setIsTurnstileVerified] = useState(true);
   const [isTurnstileLoading, setIsTurnstileLoading] = useState(false);
 
-  // Restablecer contraseña state
+  // Restablecer contraseña state (3 pasos: correo -> validar 6 dígitos -> nueva contraseña)
   const [resetEmail, setResetEmail] = useState('');
   const [resetEmailMasked, setResetEmailMasked] = useState('');
-  const [resetOtp, setResetOtp] = useState('');
+  const [resetOtpDigits, setResetOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [resetToken, setResetToken] = useState('');
   const [resetNewPass, setResetNewPass] = useState('');
   const [resetConfirmPass, setResetConfirmPass] = useState('');
   const [showResetPass, setShowResetPass] = useState(false);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const resetDigitRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Step 2: 2FA Email OTP State
   const [totpDigits, setTotpDigits] = useState<string[]>(['', '', '', '', '', '']);
@@ -341,10 +343,10 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   };
 
   // -------------------------------------------------------------
-  // RESTABLECER CONTRASEÑA (PASO 1: SOLICITAR OTP / PASO 2: CONFIRMAR)
+  // RESTABLECER CONTRASEÑA (3 PASOS: CORREO -> VALIDAR 6 DÍGITOS -> NUEVA CLAVE)
   // -------------------------------------------------------------
-  const handleResetRequestSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleResetRequestSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const target = resetEmail.trim().toLowerCase();
     if (!target || !target.includes('@')) {
       setErrorMessage('Ingresa tu correo corporativo (@lanahora.com).');
@@ -363,10 +365,12 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
       setIsLoading(false);
       if (res.ok && data.success) {
         setResetEmailMasked(data.emailMasked || target);
-        setResetOtp('');
+        setResetOtpDigits(['', '', '', '', '', '']);
+        setResetToken('');
         setResetNewPass('');
         setResetConfirmPass('');
-        setCurrentStep('reset_confirm');
+        setCurrentStep('reset_verify_otp');
+        setTimeout(() => resetDigitRefs.current[0]?.focus(), 80);
       } else {
         setErrorMessage(data.error || 'No se pudo enviar el código de restablecimiento.');
       }
@@ -376,10 +380,76 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
     }
   };
 
+  const handleResetDigitChange = (index: number, value: string) => {
+    const cleanVal = value.replace(/\D/g, '').slice(-1);
+    const updated = [...resetOtpDigits];
+    updated[index] = cleanVal;
+    setResetOtpDigits(updated);
+    setErrorMessage(null);
+    if (cleanVal && index < 5) {
+      resetDigitRefs.current[index + 1]?.focus();
+    }
+    if (updated.every((d) => d !== '')) {
+      handleResetVerifyOtp(updated.join(''));
+    }
+  };
+
+  const handleResetDigitKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !resetOtpDigits[index] && index > 0) {
+      resetDigitRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleResetDigitPaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (pasted.length === 6) {
+      const chars = pasted.split('');
+      setResetOtpDigits(chars);
+      resetDigitRefs.current[5]?.focus();
+      handleResetVerifyOtp(pasted);
+    }
+  };
+
+  const handleResetVerifyOtp = async (overrideCode?: string) => {
+    const code = (overrideCode || resetOtpDigits.join('')).trim();
+    if (code.length !== 6) {
+      setErrorMessage('Ingresa los 6 dígitos del código de verificación.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          step: 'verify_otp',
+          identifier: resetEmail.trim().toLowerCase(),
+          otpCode: code,
+        }),
+      });
+      const data = await res.json();
+      setIsLoading(false);
+      if (res.ok && data.success && data.resetToken) {
+        setResetToken(data.resetToken);
+        setCurrentStep('reset_new_password');
+      } else {
+        setErrorMessage(data.error || 'Código incorrecto o expirado.');
+        setResetOtpDigits(['', '', '', '', '', '']);
+        resetDigitRefs.current[0]?.focus();
+      }
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Error de conexión al validar el código.');
+    }
+  };
+
   const handleResetConfirmSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (resetOtp.trim().length !== 6) {
-      setErrorMessage('Ingresa el código de verificación de 6 dígitos.');
+    if (!resetToken) {
+      setErrorMessage('Valida primero tu código de 6 dígitos.');
+      setCurrentStep('reset_verify_otp');
       return;
     }
     if (resetNewPass.length < 8) {
@@ -399,7 +469,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
         body: JSON.stringify({
           step: 'confirm',
           identifier: resetEmail.trim().toLowerCase(),
-          otpCode: resetOtp.trim(),
+          resetToken,
           newPassword: resetNewPass,
         }),
       });
@@ -408,10 +478,11 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
       if (res.ok && data.success) {
         setEmail(resetEmail.trim().toLowerCase());
         setPassword('');
+        setResetToken('');
         setSuccessNotice('Contraseña actualizada correctamente. Ya puedes iniciar sesión con tu nueva clave.');
         setCurrentStep('credentials');
       } else {
-        setErrorMessage(data.error || 'Código incorrecto o expirado.');
+        setErrorMessage(data.error || 'No se pudo actualizar la contraseña.');
       }
     } catch {
       setIsLoading(false);
@@ -473,10 +544,16 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
             <div className="h-px w-20 mx-auto bg-[#7a4602]/30" />
             <div>
               <h1 className="text-lg font-extrabold text-[#0065b0] tracking-tight">
-                Iniciar Sesión
+                {currentStep.startsWith('reset_') ? 'Restablecer Contraseña' : 'Iniciar Sesión'}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Introduce tus datos de acceso institucional
+                {currentStep === 'reset_request'
+                  ? 'Paso 1 de 3 · Confirma tu correo corporativo'
+                  : currentStep === 'reset_verify_otp'
+                  ? 'Paso 2 de 3 · Valida el código de 6 dígitos'
+                  : currentStep === 'reset_new_password'
+                  ? 'Paso 3 de 3 · Define tu nueva contraseña'
+                  : 'Introduce tus datos de acceso institucional'}
               </p>
             </div>
           </div>
@@ -821,10 +898,10 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
           )}
 
           {/* ========================================================= */}
-          {/* STEP 3B: RESTABLECER CONTRASEÑA — CONFIRMAR OTP + NUEVA   */}
+          {/* STEP 3B: RESTABLECER CONTRASEÑA — VALIDAR 6 DÍGITOS OTP   */}
           {/* ========================================================= */}
-          {currentStep === 'reset_confirm' && (
-            <form onSubmit={handleResetConfirmSubmit} className="space-y-3.5 text-xs animate-in fade-in duration-150">
+          {currentStep === 'reset_verify_otp' && (
+            <div className="space-y-4 text-xs animate-in fade-in duration-150">
               <button
                 type="button"
                 onClick={() => {
@@ -837,32 +914,85 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 <span>Cambiar correo</span>
               </button>
 
-              <div className="space-y-1">
-                <h2 className="text-sm font-extrabold text-[#0065b0]">Crear nueva contraseña</h2>
+              <div className="text-center space-y-1">
+                <div className="w-10 h-10 rounded-2xl bg-[#edf6fc] text-[#0065b0] border border-[#0065b0]/20 flex items-center justify-center mx-auto mb-1">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <h2 className="text-sm font-extrabold text-[#0065b0]">Verifica tu identidad</h2>
                 <p className="text-xs text-slate-500">
-                  Enviamos un código de 6 dígitos a{' '}
-                  <span className="font-mono font-bold text-[#0065b0]">{resetEmailMasked}</span>.
+                  Enviamos un código de 6 dígitos a:
                 </p>
+                <div className="text-xs font-bold font-mono text-[#0065b0]">
+                  {resetEmailMasked}
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="reset-otp" className="block text-slate-700 font-semibold text-xs">
-                  Código de verificación (6 dígitos):
-                </label>
-                <input
-                  id="reset-otp"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={resetOtp}
-                  onChange={(e) => {
-                    setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
-                    setErrorMessage(null);
-                  }}
-                  placeholder="000000"
-                  className="w-full px-3 py-2.5 text-center tracking-[0.35em] font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-sm transition"
-                />
+              {/* 6 Digit Inputs */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-center gap-1.5" onPaste={handleResetDigitPaste}>
+                  {resetOtpDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        resetDigitRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleResetDigitChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleResetDigitKeyDown(idx, e)}
+                      className="w-10 h-11 text-center text-base font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 transition"
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-slate-400" />
+                    <span>Válido por 10 min</span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleResetRequestSubmit()}
+                    className="text-[#0065b0] hover:text-[#004e8a] font-bold inline-flex items-center gap-1 transition cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
+                    <span>Reenviar código</span>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleResetVerifyOtp()}
+                disabled={isLoading || resetOtpDigits.some((d) => d === '')}
+                className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] active:scale-[0.99] text-white font-bold text-xs shadow-sm shadow-[#0065b0]/25 transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <span>Validando código...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Validar código</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-white" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* STEP 3C: RESTABLECER CONTRASEÑA — CREAR NUEVA CONTRASEÑA  */}
+          {/* ========================================================= */}
+          {currentStep === 'reset_new_password' && (
+            <form onSubmit={handleResetConfirmSubmit} className="space-y-3.5 text-xs animate-in fade-in duration-150">
+              <div className="p-2.5 rounded-xl bg-[#edf8eb] border border-[#43af37]/30 text-[#2c7a23] text-[11px] font-semibold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#43af37] shrink-0" />
+                <span>Identidad verificada para {resetEmailMasked}</span>
               </div>
 
               <div className="space-y-1">
@@ -925,7 +1055,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                    <span>Actualizando...</span>
+                    <span>Guardando...</span>
                   </>
                 ) : (
                   <span>Guardar nueva contraseña</span>

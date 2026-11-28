@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpStore';
 import { hashPassword } from '@/lib/auth/passwordHash';
@@ -5,18 +6,27 @@ import { withPrismaSafe } from '@/lib/db/prisma';
 import { checkAntiSpam } from '@/lib/security/antiSpam';
 import { INSTITUTIONAL_USERS } from '@/types/auth';
 
+interface VerifiedResetToken {
+  identifier: string;
+  expiresAt: number;
+}
+
+const verifiedResetTokens = new Map<string, VerifiedResetToken>();
+
 /**
- * Restablecimiento Seguro de Contraseña (Persistencia real en PostgreSQL + scrypt hash).
- * Soporta tanto personal interno (@lanahora.com) como Distribuidoras (#noDist).
+ * Restablecimiento Seguro de Contraseña en 3 pasos (Persistencia real en PostgreSQL + scrypt hash):
+ *   1) request_otp -> genera y envía código OTP de 6 dígitos por SMTP
+ *   2) verify_otp  -> valida los 6 dígitos y emite resetToken temporal de un solo uso
+ *   3) confirm     -> valida resetToken (o otpCode directo), cifra con scrypt y guarda en PostgreSQL
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const spam = checkAntiSpam(req, body, { scope: 'auth-reset', maxRequests: 8, windowMs: 60_000 });
+    const spam = checkAntiSpam(req, body, { scope: 'auth-reset', maxRequests: 12, windowMs: 60_000 });
     if (spam.blocked) {
       return NextResponse.json({ success: false, error: spam.reason }, { status: spam.status });
     }
-    const { step = 'request_otp', identifier, otpCode, newPassword } = body;
+    const { step = 'request_otp', identifier, otpCode, resetToken, newPassword } = body;
 
     if (!identifier) {
       return NextResponse.json({ success: false, error: 'Correo o #DV requerido' }, { status: 400 });
@@ -41,26 +51,70 @@ export async function POST(req: NextRequest) {
       const otpRes = await generateCriticalOtp(
         targetEmail,
         action,
-        `Restablecimiento de acceso para ${cleanId}`
+        `Restablecimiento de contraseña para ${cleanId}`
       );
       return NextResponse.json({
         success: true,
         emailMasked: otpRes.emailMasked,
         expiresInSeconds: otpRes.expiresInSeconds,
-        message: 'Si la cuenta existe, enviamos un código de verificación de 6 dígitos.',
+        message: 'Enviamos un código de verificación de 6 dígitos a tu correo registrado.',
       });
     }
 
-    if (step === 'confirm') {
-      if (!otpCode || !newPassword || String(newPassword).length < 8) {
+    if (step === 'verify_otp') {
+      if (!otpCode || String(otpCode).trim().length !== 6) {
         return NextResponse.json(
-          { success: false, error: 'Código OTP y nueva contraseña (mínimo 8 caracteres) requeridos' },
+          { success: false, error: 'Ingresa el código de verificación de 6 dígitos.' },
           { status: 400 }
         );
       }
       const check = verifyCriticalOtp(targetEmail, String(otpCode).trim(), action);
       if (!check.success) {
-        return NextResponse.json({ success: false, error: check.error || 'Código inválido o expirado' }, { status: 401 });
+        return NextResponse.json(
+          { success: false, error: check.error || 'Código incorrecto o expirado.' },
+          { status: 401 }
+        );
+      }
+      const token = crypto.randomBytes(32).toString('hex');
+      verifiedResetTokens.set(token, {
+        identifier: cleanId,
+        expiresAt: Date.now() + 10 * 60 * 1000,
+      });
+      return NextResponse.json({
+        success: true,
+        resetToken: token,
+        message: 'Código verificado correctamente. Ahora crea tu nueva contraseña.',
+      });
+    }
+
+    if (step === 'confirm') {
+      if (!newPassword || String(newPassword).length < 8) {
+        return NextResponse.json(
+          { success: false, error: 'La nueva contraseña debe tener al menos 8 caracteres.' },
+          { status: 400 }
+        );
+      }
+
+      if (resetToken) {
+        const entry = verifiedResetTokens.get(String(resetToken));
+        if (!entry || entry.identifier !== cleanId || Date.now() > entry.expiresAt) {
+          verifiedResetTokens.delete(String(resetToken));
+          return NextResponse.json(
+            { success: false, error: 'La verificación expiró. Solicita un nuevo código de 6 dígitos.' },
+            { status: 401 }
+          );
+        }
+        verifiedResetTokens.delete(String(resetToken));
+      } else if (otpCode) {
+        const check = verifyCriticalOtp(targetEmail, String(otpCode).trim(), action);
+        if (!check.success) {
+          return NextResponse.json({ success: false, error: check.error || 'Código inválido o expirado' }, { status: 401 });
+        }
+      } else {
+        return NextResponse.json(
+          { success: false, error: 'Debes validar primero el código de verificación de 6 dígitos.' },
+          { status: 400 }
+        );
       }
 
       const passwordHash = hashPassword(String(newPassword));
