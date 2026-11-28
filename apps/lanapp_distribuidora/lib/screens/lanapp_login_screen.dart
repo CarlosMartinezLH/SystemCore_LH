@@ -174,6 +174,109 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
     );
   }
 
+  Future<void> _openResetPasswordSheet() async {
+    final idCtrl = TextEditingController(text: _distCtrl.text.trim());
+    final otpCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    bool otpSent = false;
+    String statusMsg = '';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Restablecer contraseña',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0065B0)),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: idCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Número de Distribuidora',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (otpSent) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: otpCtrl,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: const InputDecoration(
+                    labelText: 'Código OTP (6 dígitos)',
+                    border: OutlineInputBorder(),
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Nueva contraseña (mín. 8 caracteres)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              if (statusMsg.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(statusMsg, style: const TextStyle(fontSize: 12, color: Color(0xFF0065B0))),
+              ],
+              const SizedBox(height: 14),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0065B0)),
+                onPressed: () async {
+                  final idVal = idCtrl.text.trim();
+                  if (idVal.isEmpty) {
+                    setModalState(() => statusMsg = 'Ingresa tu número de distribuidora.');
+                    return;
+                  }
+                  try {
+                    if (!otpSent) {
+                      final r = await widget.api.solicitarRestablecer(idVal);
+                      setModalState(() {
+                        otpSent = r['success'] == true;
+                        statusMsg = (r['message'] ?? r['error'] ?? '').toString();
+                      });
+                    } else {
+                      final r = await widget.api.confirmarRestablecer(idVal, otpCtrl.text.trim(), passCtrl.text);
+                      if (r['success'] == true && ctx.mounted) {
+                        Navigator.of(ctx).pop();
+                        if (mounted) {
+                          _distCtrl.text = idVal;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text((r['message'] ?? 'Contraseña actualizada.').toString())),
+                          );
+                        }
+                      } else {
+                        setModalState(() => statusMsg = (r['error'] ?? 'Error al restablecer').toString());
+                      }
+                    }
+                  } catch (e) {
+                    setModalState(() => statusMsg = 'Error: $e');
+                  }
+                },
+                child: Text(otpSent ? 'Guardar nueva contraseña' : 'Enviar código de verificación'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -269,6 +372,10 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
                               : const Text('Iniciar Sesión', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(height: 10),
+                        TextButton(
+                          onPressed: _openResetPasswordSheet,
+                          child: const Text('¿Olvidaste tu contraseña? Restablecer'),
+                        ),
                         TextButton(
                           onPressed: _openActivationSheet,
                           child: const Text('¿Primera vez? Activar mi cuenta'),

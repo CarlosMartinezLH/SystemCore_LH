@@ -24,8 +24,8 @@ interface LoginViewProps {
 }
 
 export default function LoginView({ onLoginSuccess }: LoginViewProps) {
-  // Navigation Steps: 'credentials' -> '2fa_totp'
-  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp'>('credentials');
+  // Navigation Steps: 'credentials' -> '2fa_totp' | 'reset_request' -> 'reset_confirm'
+  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp' | 'reset_request' | 'reset_confirm'>('credentials');
 
   // Step 1: Credentials State (sin credenciales precargadas en producción)
   const [email, setEmail] = useState('');
@@ -33,6 +33,15 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isTurnstileVerified, setIsTurnstileVerified] = useState(true);
   const [isTurnstileLoading, setIsTurnstileLoading] = useState(false);
+
+  // Restablecer contraseña state
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetEmailMasked, setResetEmailMasked] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetNewPass, setResetNewPass] = useState('');
+  const [resetConfirmPass, setResetConfirmPass] = useState('');
+  const [showResetPass, setShowResetPass] = useState(false);
+  const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
   // Step 2: 2FA Email OTP State
   const [totpDigits, setTotpDigits] = useState<string[]>(['', '', '', '', '', '']);
@@ -331,6 +340,85 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
     }
   };
 
+  // -------------------------------------------------------------
+  // RESTABLECER CONTRASEÑA (PASO 1: SOLICITAR OTP / PASO 2: CONFIRMAR)
+  // -------------------------------------------------------------
+  const handleResetRequestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = resetEmail.trim().toLowerCase();
+    if (!target || !target.includes('@')) {
+      setErrorMessage('Ingresa tu correo corporativo (@lanahora.com).');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMessage(null);
+    setSuccessNotice(null);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step: 'request_otp', identifier: target }),
+      });
+      const data = await res.json();
+      setIsLoading(false);
+      if (res.ok && data.success) {
+        setResetEmailMasked(data.emailMasked || target);
+        setResetOtp('');
+        setResetNewPass('');
+        setResetConfirmPass('');
+        setCurrentStep('reset_confirm');
+      } else {
+        setErrorMessage(data.error || 'No se pudo enviar el código de restablecimiento.');
+      }
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Error de conexión al solicitar restablecimiento.');
+    }
+  };
+
+  const handleResetConfirmSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetOtp.trim().length !== 6) {
+      setErrorMessage('Ingresa el código de verificación de 6 dígitos.');
+      return;
+    }
+    if (resetNewPass.length < 8) {
+      setErrorMessage('La nueva contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (resetNewPass !== resetConfirmPass) {
+      setErrorMessage('Las contraseñas no coinciden.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          step: 'confirm',
+          identifier: resetEmail.trim().toLowerCase(),
+          otpCode: resetOtp.trim(),
+          newPassword: resetNewPass,
+        }),
+      });
+      const data = await res.json();
+      setIsLoading(false);
+      if (res.ok && data.success) {
+        setEmail(resetEmail.trim().toLowerCase());
+        setPassword('');
+        setSuccessNotice('Contraseña actualizada correctamente. Ya puedes iniciar sesión con tu nueva clave.');
+        setCurrentStep('credentials');
+      } else {
+        setErrorMessage(data.error || 'Código incorrecto o expirado.');
+      }
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Error de conexión al actualizar la contraseña.');
+    }
+  };
+
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center bg-[#f4f8fc] text-slate-800 font-sans p-4 sm:p-6 select-none relative overflow-hidden">
       {/* Trazo curvo azul oficial (Manual de Identidad LanAhora, portada p. 01 y p. 23) */}
@@ -415,6 +503,14 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
             </div>
           )}
 
+          {/* Success Notice */}
+          {successNotice && (
+            <div className="p-3 rounded-xl bg-[#edf8eb] border border-[#43af37]/30 text-[#2c7a23] text-xs flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#43af37] shrink-0 mt-0.5" />
+              <span>{successNotice}</span>
+            </div>
+          )}
+
           {/* Error Alert */}
           {errorMessage && !isLocked && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-700 text-xs flex items-start gap-2">
@@ -455,9 +551,23 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
 
               {/* Contraseña */}
               <div className="space-y-1.5">
-                <label htmlFor="login-password" className="block text-slate-700 font-semibold text-xs">
-                  Contraseña:
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="login-password" className="block text-slate-700 font-semibold text-xs">
+                    Contraseña:
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetEmail(email.trim());
+                      setErrorMessage(null);
+                      setSuccessNotice(null);
+                      setCurrentStep('reset_request');
+                    }}
+                    className="text-[11px] font-semibold text-[#0065b0] hover:text-[#004e8a] hover:underline transition cursor-pointer"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -643,6 +753,185 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 </button>
               </div>
             </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* STEP 3A: RESTABLECER CONTRASEÑA — SOLICITAR CÓDIGO OTP    */}
+          {/* ========================================================= */}
+          {currentStep === 'reset_request' && (
+            <form onSubmit={handleResetRequestSubmit} className="space-y-4 text-xs animate-in fade-in duration-150">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentStep('credentials');
+                  setErrorMessage(null);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#0065b0] transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Volver al inicio de sesión</span>
+              </button>
+
+              <div className="space-y-1">
+                <h2 className="text-sm font-extrabold text-[#0065b0]">Restablecer contraseña</h2>
+                <p className="text-xs text-slate-500">
+                  Ingresa tu correo corporativo y te enviaremos un código de verificación de 6 dígitos.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="reset-email" className="block text-slate-700 font-semibold text-xs">
+                  Correo Electrónico:
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="reset-email"
+                    type="email"
+                    required
+                    value={resetEmail}
+                    onChange={(e) => {
+                      setResetEmail(e.target.value);
+                      setErrorMessage(null);
+                    }}
+                    placeholder="nombre@lanahora.com"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] active:scale-[0.99] text-white font-bold text-xs shadow-sm shadow-[#0065b0]/25 transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <span>Enviando código...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Enviar código de verificación</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-white" />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* ========================================================= */}
+          {/* STEP 3B: RESTABLECER CONTRASEÑA — CONFIRMAR OTP + NUEVA   */}
+          {/* ========================================================= */}
+          {currentStep === 'reset_confirm' && (
+            <form onSubmit={handleResetConfirmSubmit} className="space-y-3.5 text-xs animate-in fade-in duration-150">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentStep('reset_request');
+                  setErrorMessage(null);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#0065b0] transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Cambiar correo</span>
+              </button>
+
+              <div className="space-y-1">
+                <h2 className="text-sm font-extrabold text-[#0065b0]">Crear nueva contraseña</h2>
+                <p className="text-xs text-slate-500">
+                  Enviamos un código de 6 dígitos a{' '}
+                  <span className="font-mono font-bold text-[#0065b0]">{resetEmailMasked}</span>.
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="reset-otp" className="block text-slate-700 font-semibold text-xs">
+                  Código de verificación (6 dígitos):
+                </label>
+                <input
+                  id="reset-otp"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={resetOtp}
+                  onChange={(e) => {
+                    setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
+                    setErrorMessage(null);
+                  }}
+                  placeholder="000000"
+                  className="w-full px-3 py-2.5 text-center tracking-[0.35em] font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-sm transition"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="reset-new-pass" className="block text-slate-700 font-semibold text-xs">
+                  Nueva contraseña (mín. 8 caracteres):
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="reset-new-pass"
+                    type={showResetPass ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    value={resetNewPass}
+                    onChange={(e) => {
+                      setResetNewPass(e.target.value);
+                      setErrorMessage(null);
+                    }}
+                    placeholder="••••••••••••"
+                    className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPass(!showResetPass)}
+                    tabIndex={-1}
+                    className="p-1 text-slate-400 hover:text-[#0065b0] absolute right-2.5 top-1/2 -translate-y-1/2 transition cursor-pointer"
+                  >
+                    {showResetPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="reset-confirm-pass" className="block text-slate-700 font-semibold text-xs">
+                  Confirmar contraseña:
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="reset-confirm-pass"
+                    type={showResetPass ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    value={resetConfirmPass}
+                    onChange={(e) => {
+                      setResetConfirmPass(e.target.value);
+                      setErrorMessage(null);
+                    }}
+                    placeholder="••••••••••••"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] active:scale-[0.99] text-white font-bold text-xs shadow-sm shadow-[#0065b0]/25 transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                    <span>Actualizando...</span>
+                  </>
+                ) : (
+                  <span>Guardar nueva contraseña</span>
+                )}
+              </button>
+            </form>
           )}
 
           {/* Enlaces legales (Aviso Legal y Política de Privacidad) */}

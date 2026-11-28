@@ -3,6 +3,7 @@ import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpSt
 import { hashPassword } from '@/lib/auth/passwordHash';
 import { withPrismaSafe } from '@/lib/db/prisma';
 import { checkAntiSpam } from '@/lib/security/antiSpam';
+import { INSTITUTIONAL_USERS } from '@/types/auth';
 
 /**
  * Restablecimiento Seguro de Contraseña (Persistencia real en PostgreSQL + scrypt hash).
@@ -71,8 +72,27 @@ export async function POST(req: NextRequest) {
           return true;
         }
         const usr = await db.usuarioInstitucional.findUnique({ where: { email: cleanId } });
-        if (!usr) return false;
-        await db.usuarioInstitucional.update({ where: { email: cleanId }, data: { passwordHash } });
+        if (usr) {
+          await db.usuarioInstitucional.update({ where: { email: cleanId }, data: { passwordHash } });
+          return true;
+        }
+        const catalogUser = INSTITUTIONAL_USERS.find((u) => u.email.toLowerCase() === cleanId);
+        if (!catalogUser) return false;
+        await db.usuarioInstitucional.upsert({
+          where: { email: cleanId },
+          update: { passwordHash },
+          create: {
+            id: catalogUser.id,
+            nombre: catalogUser.name,
+            email: cleanId,
+            rol: catalogUser.role,
+            puesto: catalogUser.roleLabel,
+            sucursal: catalogUser.branch,
+            alcance: catalogUser.branchScope === 'ALL' ? 'ALL' : 'BRANCH',
+            estatus: 'ACTIVO',
+            passwordHash,
+          },
+        });
         return true;
       }, false);
 
