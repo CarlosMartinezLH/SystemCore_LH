@@ -287,8 +287,8 @@ export default function FloatingSupportWidget({ currentUser }: FloatingSupportWi
               setIsMinimized(false);
             }}
             style={{
-              backgroundColor: '#162A60',
-              background: 'linear-gradient(135deg, #162A60 0%, #1E3A8A 100%)',
+              backgroundColor: '#0065b0',
+              background: 'linear-gradient(135deg, #0065b0 0%, #1E3A8A 100%)',
               boxShadow: '0 14px 38px -4px rgba(15, 23, 42, 0.55), 0 8px 16px -2px rgba(15, 23, 42, 0.35)',
             }}
             className="group relative flex items-center gap-3.5 px-5 py-3.5 text-white rounded-full hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-amber-400/40 cursor-pointer"
@@ -301,7 +301,7 @@ export default function FloatingSupportWidget({ currentUser }: FloatingSupportWi
               </div>
               <span
                 style={{ backgroundColor: isAgentOnline ? '#10B981' : '#94A3B8' }}
-                className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-[#162A60] shadow-sm flex items-center justify-center"
+                className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-[#0065b0] shadow-sm flex items-center justify-center"
               >
                 {isAgentOnline && (
                   <span className="w-full h-full rounded-full bg-emerald-400 animate-ping opacity-75" />
@@ -350,8 +350,8 @@ export default function FloatingSupportWidget({ currentUser }: FloatingSupportWi
           {/* HEADER PRINCIPAL DE LA VENTANA FLOTANTE */}
           <div
             style={{
-              backgroundColor: '#162A60',
-              background: 'linear-gradient(135deg, #162A60 0%, #1A3275 50%, #1E3A8A 100%)',
+              backgroundColor: '#0065b0',
+              background: 'linear-gradient(135deg, #0065b0 0%, #1A3275 50%, #1E3A8A 100%)',
             }}
             className="text-white p-3.5 flex items-center justify-between shrink-0 shadow-sm border-b border-blue-900"
           >
@@ -361,7 +361,7 @@ export default function FloatingSupportWidget({ currentUser }: FloatingSupportWi
                   <Headphones className="w-4 h-4" />
                 </div>
                 <span
-                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#162A60] ${
+                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#0065b0] ${
                     isAgentOnline ? 'bg-emerald-500' : 'bg-slate-400'
                   }`}
                 />

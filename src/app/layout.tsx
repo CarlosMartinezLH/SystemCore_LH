@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Poppins, Geist_Mono } from "next/font/google";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Manual de Identidad LanAhora (p. 09): Galano Grotesque (geométrica moderna);
+// Poppins comparte la misma anatomía geométrica en Web Fonts y permite activar
+// Galano Grotesque local si se instala en el futuro.
+const brandSans = Poppins({
+  variable: "--font-brand",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   display: "swap",
 });
 
@@ -22,7 +26,7 @@ const GOOGLE_BUSINESS_URL = (process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL || "").
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#132A60",
+  themeColor: "#0065b0",
 };
 
 export const metadata: Metadata = {
@@ -101,7 +105,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-MX"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${brandSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -109,7 +113,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#f0f4fa] text-slate-900">
+      <body className="min-h-full flex flex-col bg-[#f4f8fc] text-slate-900 selection:bg-[#fec62c] selection:text-[#003b69]">
         {children}
         <CookieConsentBanner />
         <AnalyticsLoader />

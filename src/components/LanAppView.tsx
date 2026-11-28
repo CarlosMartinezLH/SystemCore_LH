@@ -527,7 +527,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
   };
 
   return (
-    <div className={fullScreenMobile ? 'w-full min-h-screen bg-[#132A60]' : 'min-h-screen bg-[#f0f4fa] pb-16'}>
+    <div className={fullScreenMobile ? 'w-full min-h-screen bg-[#0065b0]' : 'min-h-screen bg-[#f0f4fa] pb-16'}>
       {!fullScreenMobile && (
         /* Header Banner */
         <div className="bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#1e40af] text-white py-6 px-4 md:px-8 border-b border-blue-400/30 shadow-md">
@@ -607,7 +607,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                 }}
                 className={`flex-1 py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
                   activeMode === 'cliente'
-                    ? 'bg-[#16a34a] text-white shadow-sm'
+                    ? 'bg-[#43af37] text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -628,7 +628,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
             )}
 
             {/* Phone Screen Container */}
-            <div className={fullScreenMobile ? 'relative w-full min-h-screen bg-[#132A60] overflow-hidden flex flex-col pt-3 pb-6' : 'relative w-full h-full bg-[#132A60] rounded-[38px] overflow-hidden flex flex-col pt-7 pb-4'}>
+            <div className={fullScreenMobile ? 'relative w-full min-h-screen bg-[#0065b0] overflow-hidden flex flex-col pt-3 pb-6' : 'relative w-full h-full bg-[#0065b0] rounded-[38px] overflow-hidden flex flex-col pt-7 pb-4'}>
               {!fullScreenMobile && (
                 /* STATUS BAR */
                 <div className="px-6 py-1 flex items-center justify-between text-[11px] font-bold text-white/80 z-20">
@@ -783,9 +783,9 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                 <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex animate-in fade-in">
                   <div className="w-[82%] h-full bg-white flex flex-col shadow-2xl animate-in slide-in-from-left duration-200">
                     {/* Header Drawer */}
-                    <div className="bg-gradient-to-br from-[#162A60] to-[#1E3A8A] p-4 text-white">
+                    <div className="bg-gradient-to-br from-[#0065b0] to-[#004e8a] p-4 text-white">
                       <div className="flex items-center justify-between mb-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-[#162A60] font-black text-base flex items-center justify-center border-2 border-white shadow-md">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-[#0065b0] font-black text-base flex items-center justify-center border-2 border-white shadow-md">
                           CM
                         </div>
                         <button onClick={() => setShowDrawer(false)} className="text-white/70 hover:text-white p-1">
@@ -806,7 +806,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                           setShowDrawer(false);
                           setShowRelacionModal(true);
                         }}
-                        className="w-full flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-100 text-left text-xs font-bold text-[#162A60] cursor-pointer"
+                        className="w-full flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-100 text-left text-xs font-bold text-[#0065b0] cursor-pointer"
                       >
                         <FileText className="w-4 h-4 text-blue-600" />
                         <div>
@@ -864,7 +864,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         }}
                         className="w-full flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-100 text-left text-xs font-bold text-slate-800 cursor-pointer"
                       >
-                        <Receipt className="w-4 h-4 text-[#162A60]" />
+                        <Receipt className="w-4 h-4 text-[#0065b0]" />
                         <div>
                           <span className="block">Valera Digital</span>
                           <span className="text-[9px] text-slate-400 font-normal">86 folios disponibles</span>
@@ -901,11 +901,11 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                   <div className="w-full bg-white rounded-3xl p-4 text-slate-900 border border-slate-200 shadow-2xl max-h-[92%] overflow-y-auto no-scrollbar space-y-3">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center font-black">
+                        <div className="w-9 h-9 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center font-black">
                           <Receipt className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="text-xs font-black text-[#162A60]">Folio Vale #{selectedValeAmortizacion.noVale}</h4>
+                          <h4 className="text-xs font-black text-[#0065b0]">Folio Vale #{selectedValeAmortizacion.noVale}</h4>
                           <span className="text-[9.5px] text-slate-500">{selectedValeAmortizacion.nombre}</span>
                         </div>
                       </div>
@@ -917,7 +917,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div className="bg-slate-50 p-2 rounded-xl border border-slate-200/80">
                         <span className="text-[8.5px] font-bold text-slate-400 block">VALOR VALE</span>
-                        <span className="text-xs font-black text-[#162A60]">${selectedValeAmortizacion.valorVale?.toFixed(2) || '1,276.96'}</span>
+                        <span className="text-xs font-black text-[#0065b0]">${selectedValeAmortizacion.valorVale?.toFixed(2) || '1,276.96'}</span>
                       </div>
                       <div className="bg-emerald-50 p-2 rounded-xl border border-emerald-200/80">
                         <span className="text-[8.5px] font-bold text-emerald-700 block">CUOTA QUINCENAL</span>
@@ -930,7 +930,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                     </div>
 
                     <div>
-                      <h5 className="text-[10.5px] font-black text-[#162A60] mb-1.5 uppercase">Tabla de Amortización</h5>
+                      <h5 className="text-[10.5px] font-black text-[#0065b0] mb-1.5 uppercase">Tabla de Amortización</h5>
                       <div className="space-y-1.5 divide-y divide-slate-100 text-xs">
                         {[
                           { q: 'Q1', fecha: '24/10/2026', cuota: selectedValeAmortizacion.pagoCliente || 162.98, estado: 'PAGADA', color: 'bg-emerald-100 text-emerald-800' },
@@ -941,7 +941,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                           { q: 'Q6', fecha: '08/01/2027', cuota: selectedValeAmortizacion.pagoCliente || 162.98, estado: 'PENDIENTE', color: 'bg-slate-100 text-slate-600' },
                         ].map((am, idx) => (
                           <div key={idx} className="flex items-center justify-between pt-1">
-                            <span className="font-bold text-[#162A60] text-[11px]">{am.q} • {am.fecha}</span>
+                            <span className="font-bold text-[#0065b0] text-[11px]">{am.q} • {am.fecha}</span>
                             <span className="font-mono text-[11px] font-bold">${Number(am.cuota).toFixed(2)}</span>
                             <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-black ${am.color}`}>{am.estado}</span>
                           </div>
@@ -965,7 +965,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                           alert(`Comprobante de dispersión SPEI STP del Vale #${selectedValeAmortizacion.noVale} descargado.`);
                           setSelectedValeAmortizacion(null);
                         }}
-                        className="py-2.5 rounded-xl bg-[#162A60] hover:bg-[#1E3A8A] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                        className="py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>SPEI STP</span>
@@ -985,7 +985,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                           <Building2 className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="text-xs font-black text-[#162A60]">LanaTienda Afiliados</h4>
+                          <h4 className="text-xs font-black text-[#0065b0]">LanaTienda Afiliados</h4>
                           <span className="text-[9px] text-slate-500">Comercios en Saltillo, Coahuila</span>
                         </div>
                       </div>
@@ -1011,7 +1011,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-2.5">
                           <span className="text-lg">{com.ic}</span>
                           <div>
-                            <span className="font-bold text-[#162A60] block">{com.n}</span>
+                            <span className="font-bold text-[#0065b0] block">{com.n}</span>
                             <span className="text-[9.5px] text-slate-500">{com.d}</span>
                           </div>
                         </div>
@@ -1028,7 +1028,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                     {/* Header Documento Oficial */}
                     <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center font-black text-xs">
+                        <div className="w-8 h-8 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center font-black text-xs">
                           LH
                         </div>
                         <div>
@@ -1089,7 +1089,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                     {/* Tabla Oficial de Cartera */}
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[9.5px] font-black uppercase text-[#162A60]">Restructura Cliente Final</span>
+                        <span className="text-[9.5px] font-black uppercase text-[#0065b0]">Restructura Cliente Final</span>
                         <span className="text-[8.5px] text-slate-400">5 vales en corte</span>
                       </div>
                       <div className="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1126,7 +1126,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
 
                     {/* Escala Oficial de Bonificaciones 30-15 */}
                     <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                      <span className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                      <span className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                         Bonificaciones por Pronto Pago (Escala 30-15)
                       </span>
                       <div className="overflow-x-auto">
@@ -1165,7 +1165,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         alert('Descargando Relación de Cobranza Oficial de Concepción Montelongo DV 1004...');
                         setShowRelacionModal(false);
                       }}
-                      className="w-full py-2.5 rounded-xl bg-[#162A60] hover:bg-[#1E3A8A] text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 cursor-pointer"
+                      className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Descargar Relación de Cobranza PDF</span>
@@ -1528,7 +1528,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                       <div className="flex items-center justify-between pt-1">
                         <button
                           onClick={() => setShowDrawer(true)}
-                          className="w-9 h-9 rounded-xl bg-white text-[#162A60] flex items-center justify-center shadow-xs border border-slate-200/80 cursor-pointer hover:bg-slate-50 transition"
+                          className="w-9 h-9 rounded-xl bg-white text-[#0065b0] flex items-center justify-center shadow-xs border border-slate-200/80 cursor-pointer hover:bg-slate-50 transition"
                           title="Menú de Distribuidora"
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -1539,13 +1539,13 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         </button>
 
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full bg-[#162A60]/10 text-[#162A60] text-[9px] font-black tracking-wider flex items-center gap-1 border border-[#162A60]/20">
+                          <span className="px-2 py-0.5 rounded-full bg-[#0065b0]/10 text-[#0065b0] text-[9px] font-black tracking-wider flex items-center gap-1 border border-[#0065b0]/20">
                             <Award className="w-2.5 h-2.5 text-amber-500" />
                             PLATA 10%
                           </span>
                           <button
                             onClick={() => setShowNotificationsCenter(true)}
-                            className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-[#162A60] font-black text-xs flex items-center justify-center shadow-sm shadow-amber-400/20 shrink-0 border-2 border-white cursor-pointer"
+                            className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-[#0065b0] font-black text-xs flex items-center justify-center shadow-sm shadow-amber-400/20 shrink-0 border-2 border-white cursor-pointer"
                             title="Perfil y Notificaciones"
                           >
                             CM
@@ -1555,7 +1555,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
 
                       {/* Greeting Header */}
                       <div>
-                        <h3 className="text-xl font-black text-[#162A60] tracking-tight leading-tight">
+                        <h3 className="text-xl font-black text-[#0065b0] tracking-tight leading-tight">
                           ¡Hola, Concepción!
                         </h3>
                         <p className="text-[10.5px] text-slate-500 font-medium">
@@ -1567,25 +1567,25 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                       <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                         <button
                           onClick={() => setDvStep(3)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#162A60] text-white text-[10px] font-black shadow-sm shrink-0 hover:bg-[#1E3A8A] transition cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#0065b0] text-white text-[10px] font-black shadow-sm shrink-0 hover:bg-[#004e8a] transition cursor-pointer"
                         >
                           Mis Vales
                         </button>
                         <button
                           onClick={() => setShowLanaTiendaModal(true)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#162A60] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#0065b0] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
                         >
                           LanaTienda
                         </button>
                         <button
                           onClick={() => setShowRelacionModal(true)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#162A60] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#0065b0] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
                         >
                           Cobranza
                         </button>
                         <button
                           onClick={() => setShowLanapuntosModal(true)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#162A60] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#E8EDF5] text-slate-700 hover:text-[#0065b0] hover:bg-slate-200 text-[10px] font-bold shrink-0 transition cursor-pointer"
                         >
                           Lanapuntos
                         </button>
@@ -1596,7 +1596,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         {/* Card 1: Línea ValeLana */}
                         <div
                           onClick={() => setDvStep(3)}
-                          className="min-w-[210px] p-3.5 rounded-[22px] bg-gradient-to-br from-[#162A60] via-[#1A3375] to-[#223E8C] text-white shadow-md shadow-[#162A60]/20 flex flex-col justify-between cursor-pointer border border-white/10"
+                          className="min-w-[210px] p-3.5 rounded-[22px] bg-gradient-to-br from-[#0065b0] via-[#1A3375] to-[#223E8C] text-white shadow-md shadow-[#0065b0]/20 flex flex-col justify-between cursor-pointer border border-white/10"
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-[8.5px] font-black uppercase text-amber-300 bg-white/10 px-2 py-0.5 rounded-lg tracking-wider">
@@ -1684,12 +1684,12 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                       {/* SECCIÓN SEGUIMIENTO DE VALES (WHITE CARDS CON ICONOS NAVY) */}
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <h4 className="text-xs font-black text-[#162A60] tracking-wide">
+                          <h4 className="text-xs font-black text-[#0065b0] tracking-wide">
                             Seguimiento de Vales
                           </h4>
                           <button
                             onClick={() => setDvStep(3)}
-                            className="text-[10px] font-bold text-[#162A60] hover:underline cursor-pointer"
+                            className="text-[10px] font-bold text-[#0065b0] hover:underline cursor-pointer"
                           >
                             Ver todos (14) &gt;
                           </button>
@@ -1709,11 +1709,11 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                             className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 flex items-center justify-between cursor-pointer hover:border-slate-300 transition"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                              <div className="w-10 h-10 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
                                 <Receipt className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[11.5px] font-black text-[#162A60] truncate block">
+                                <span className="text-[11.5px] font-black text-[#0065b0] truncate block">
                                   José Efraín Vázquez Sosa
                                 </span>
                                 <span className="text-[9.5px] text-slate-500 block">
@@ -1740,11 +1740,11 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                             className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 flex items-center justify-between cursor-pointer hover:border-slate-300 transition"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                              <div className="w-10 h-10 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
                                 <Receipt className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[11.5px] font-black text-[#162A60] truncate block">
+                                <span className="text-[11.5px] font-black text-[#0065b0] truncate block">
                                   Rosa Linda Mora Flores
                                 </span>
                                 <span className="text-[9.5px] text-slate-500 block">
@@ -1771,11 +1771,11 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                             className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200/80 flex items-center justify-between cursor-pointer hover:border-slate-300 transition"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                              <div className="w-10 h-10 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center shrink-0 shadow-xs">
                                 <Receipt className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[11.5px] font-black text-[#162A60] truncate block">
+                                <span className="text-[11.5px] font-black text-[#0065b0] truncate block">
                                   María Elena Garza Rivas
                                 </span>
                                 <span className="text-[9.5px] text-slate-500 block">
@@ -1799,19 +1799,19 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setDvStep(2)}
-                            className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#162A60] flex items-center justify-center transition cursor-pointer"
+                            className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0065b0] flex items-center justify-center transition cursor-pointer"
                           >
                             <ArrowLeft className="w-4 h-4" />
                           </button>
                           <div>
-                            <h4 className="text-xs font-black text-[#162A60] leading-tight">Mis Clientes</h4>
+                            <h4 className="text-xs font-black text-[#0065b0] leading-tight">Mis Clientes</h4>
                             <p className="text-[9px] text-slate-500 font-medium">DV 1004 • {clientesList.length} clientas</p>
                           </div>
                         </div>
 
                         <button
                           onClick={() => setShowNuevoClienteModal(true)}
-                          className="px-2.5 py-1.5 rounded-xl bg-[#162A60] text-white text-[10.5px] font-black flex items-center gap-1.5 shadow-xs hover:bg-[#1E3A8A] transition cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-[#0065b0] text-white text-[10.5px] font-black flex items-center gap-1.5 shadow-xs hover:bg-[#004e8a] transition cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5 text-amber-300" />
                           <span>Nuevo</span>
@@ -1820,7 +1820,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
 
                       {/* Buscador de Clientes */}
                       <div className="p-2.5 bg-white border-b border-slate-100">
-                        <div className="bg-slate-50 rounded-xl px-3 py-1.5 flex items-center gap-2 border border-slate-200/80 focus-within:border-[#162A60] transition">
+                        <div className="bg-slate-50 rounded-xl px-3 py-1.5 flex items-center gap-2 border border-slate-200/80 focus-within:border-[#0065b0] transition">
                           <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <input
                             type="text"
@@ -1853,14 +1853,14 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                               onClick={() => setClienteFilter(f.key as any)}
                               className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 flex items-center gap-1.5 transition cursor-pointer ${
                                 isSel
-                                  ? 'bg-[#162A60] text-white shadow-xs font-black'
+                                  ? 'bg-[#0065b0] text-white shadow-xs font-black'
                                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                               }`}
                             >
                               <span>{f.label}</span>
                               <span
                                 className={`px-1.5 py-0.2 rounded-full text-[8.5px] font-black ${
-                                  isSel ? 'bg-amber-400 text-[#162A60]' : 'bg-slate-200 text-slate-700'
+                                  isSel ? 'bg-amber-400 text-[#0065b0]' : 'bg-slate-200 text-slate-700'
                                 }`}
                               >
                                 {f.count}
@@ -1908,13 +1908,13 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                           ? 'bg-rose-100 text-rose-700'
                                           : isProspecto
                                           ? 'bg-amber-100 text-amber-700'
-                                          : 'bg-[#162A60] text-amber-300'
+                                          : 'bg-[#0065b0] text-amber-300'
                                       }`}
                                     >
                                       <User className="w-4 h-4" />
                                     </div>
                                     <div className="min-w-0">
-                                      <span className="text-[11.5px] font-black text-[#162A60] truncate block leading-tight">
+                                      <span className="text-[11.5px] font-black text-[#0065b0] truncate block leading-tight">
                                         {c.nombre}
                                       </span>
                                       <span className="text-[9px] text-slate-500 block">
@@ -1949,7 +1949,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                         Vale #{c.noVale} • Plazo {c.plazo}
                                       </span>
                                       <div className="flex items-center gap-1.5">
-                                        <span className="text-xs font-black text-[#162A60]">
+                                        <span className="text-xs font-black text-[#0065b0]">
                                           ${c.saldo.toFixed(2)}
                                         </span>
                                         <span className="text-[9px] text-emerald-600 font-bold">
@@ -1985,7 +1985,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                             saldoCorriente: c.saldo,
                                           })
                                         }
-                                        className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#162A60] text-[9.5px] font-black transition cursor-pointer"
+                                        className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0065b0] text-[9.5px] font-black transition cursor-pointer"
                                       >
                                         Ver Ficha
                                       </button>
@@ -2000,7 +2000,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                         });
                                         setDvStep(4);
                                       }}
-                                      className="px-2.5 py-1 rounded-lg bg-[#162A60] hover:bg-[#1E3A8A] text-white text-[9.5px] font-black shadow-xs transition cursor-pointer"
+                                      className="px-2.5 py-1 rounded-lg bg-[#0065b0] hover:bg-[#004e8a] text-white text-[9.5px] font-black shadow-xs transition cursor-pointer"
                                     >
                                       {isProspecto ? '+ Emitir' : 'Prestar'}
                                     </button>
@@ -2017,11 +2017,11 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                           <div className="w-full bg-white rounded-3xl p-4 text-slate-900 border border-slate-200 shadow-2xl space-y-3 max-h-[90%] overflow-y-auto no-scrollbar animate-in slide-in-from-bottom duration-200">
                             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                               <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-xl bg-[#162A60] text-amber-300 flex items-center justify-center font-black">
+                                <div className="w-8 h-8 rounded-xl bg-[#0065b0] text-amber-300 flex items-center justify-center font-black">
                                   <User className="w-4 h-4" />
                                 </div>
                                 <div>
-                                  <h4 className="text-xs font-black text-[#162A60]">Registrar Nuevo Cliente</h4>
+                                  <h4 className="text-xs font-black text-[#0065b0]">Registrar Nuevo Cliente</h4>
                                   <span className="text-[9.5px] text-slate-500">Distribuidora DV 1004</span>
                                 </div>
                               </div>
@@ -2032,7 +2032,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
 
                             <div className="space-y-2.5 text-xs">
                               <div>
-                                <label className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                                <label className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                                   Nombre Completo
                                 </label>
                                 <input
@@ -2040,12 +2040,12 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                   value={nuevoNombreInput}
                                   onChange={(e) => setNuevoNombreInput(e.target.value)}
                                   placeholder="Ej. Marisela Rendón Zapata"
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#162A60]"
+                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#0065b0]"
                                 />
                               </div>
 
                               <div>
-                                <label className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                                <label className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                                   Teléfono Celular (WhatsApp)
                                 </label>
                                 <input
@@ -2053,12 +2053,12 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                   value={nuevoTelInput}
                                   onChange={(e) => setNuevoTelInput(e.target.value)}
                                   placeholder="Ej. 844-192-3344"
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#162A60]"
+                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#0065b0]"
                                 />
                               </div>
 
                               <div>
-                                <label className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                                <label className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                                   Colonia / Domicilio en Saltillo
                                 </label>
                                 <input
@@ -2066,13 +2066,13 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                   value={nuevaColoniaInput}
                                   onChange={(e) => setNuevaColoniaInput(e.target.value)}
                                   placeholder="Ej. Col. Mirasierra, Saltillo, Coah."
-                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#162A60]"
+                                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#0065b0]"
                                 />
                               </div>
 
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                                  <label className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                                     Límite Sugerido
                                   </label>
                                   <input
@@ -2080,17 +2080,17 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                     value={nuevoLimiteInput}
                                     onChange={(e) => setNuevoLimiteInput(e.target.value)}
                                     placeholder="$3,000"
-                                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#162A60]"
+                                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#0065b0]"
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-[9.5px] font-black uppercase text-[#162A60] block mb-1">
+                                  <label className="text-[9.5px] font-black uppercase text-[#0065b0] block mb-1">
                                     Estatus Inicial
                                   </label>
                                   <select
                                     value={nuevoEstatusInput}
                                     onChange={(e) => setNuevoEstatusInput(e.target.value as any)}
-                                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#162A60] bg-white"
+                                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#0065b0] bg-white"
                                   >
                                     <option value="PROSPECTO">Prospecto</option>
                                     <option value="APROBADO">Aprobado</option>
@@ -2128,7 +2128,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                 setNuevaColoniaInput('');
                                 alert(`¡${nuevoClienteObj.nombre} agregada con éxito a tu cartera!`);
                               }}
-                              className="w-full py-2.5 rounded-xl bg-[#162A60] hover:bg-[#1E3A8A] text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 cursor-pointer"
+                              className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5 text-amber-300" />
                               <span>Guardar Cliente en Cartera</span>
@@ -2259,7 +2259,7 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                         El crédito se autorizó correctamente
                       </p>
 
-                      <div className="w-full bg-[#1E3A8A] rounded-2xl p-4 border border-white/10 mt-4 text-left text-xs space-y-2.5 shadow-md">
+                      <div className="w-full bg-[#004e8a] rounded-2xl p-4 border border-white/10 mt-4 text-left text-xs space-y-2.5 shadow-md">
                         <div>
                           <p className="text-[8px] font-black text-white/60 uppercase">CRÉDITO PARA:</p>
                           <p className="font-black text-white text-xs">{selectedClient.nombre}</p>
@@ -3251,12 +3251,12 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                   <button
                     onClick={() => setDvStep(2)}
                     className={`flex flex-col items-center py-0.5 px-2 transition cursor-pointer ${
-                      dvStep === 2 ? 'text-[#132A60]' : 'hover:text-slate-800'
+                      dvStep === 2 ? 'text-[#0065b0]' : 'hover:text-slate-800'
                     }`}
                   >
                     <Home className="w-4 h-4" />
                     <span className="text-[8px] font-black mt-0.5">Inicio</span>
-                    {dvStep === 2 && <div className="w-1 h-1 rounded-full bg-[#132A60] mt-0.5" />}
+                    {dvStep === 2 && <div className="w-1 h-1 rounded-full bg-[#0065b0] mt-0.5" />}
                   </button>
 
                   {/* Pagar */}

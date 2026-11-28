@@ -154,7 +154,7 @@ export default function OficinaVirtualMobilePanel() {
               type="button"
               onClick={() => setTab(t.id as typeof tab)}
               className={`flex-1 py-2 px-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5 transition cursor-pointer ${
-                tab === t.id ? 'bg-[#162A60] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                tab === t.id ? 'bg-[#0065b0] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -167,7 +167,7 @@ export default function OficinaVirtualMobilePanel() {
       {/* TAB 1: INICIO KPIs + BAR CHART */}
       {tab === 'inicio' && (
         <div className="space-y-3">
-          <div className="bg-gradient-to-br from-[#162A60] to-[#1D4ED8] text-white rounded-2xl p-4 space-y-2">
+          <div className="bg-gradient-to-br from-[#0065b0] to-[#1D4ED8] text-white rounded-2xl p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200">
                 Mi Oficina Virtual · Datos Reales PostgreSQL
@@ -216,7 +216,7 @@ export default function OficinaVirtualMobilePanel() {
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#162A60] to-[#2563EB] rounded-full"
+                      className="h-full bg-gradient-to-r from-[#0065b0] to-[#2563EB] rounded-full"
                       style={{ width: `${Math.max(8, (d.saldoActual / maxTopSaldo) * 100)}%` }}
                     />
                   </div>
@@ -338,7 +338,7 @@ export default function OficinaVirtualMobilePanel() {
                 Actualizar GPS
               </button>
             </div>
-            <button type="submit" className="w-full py-2.5 bg-[#162A60] hover:bg-blue-800 text-white rounded-xl font-extrabold cursor-pointer">
+            <button type="submit" className="w-full py-2.5 bg-[#0065b0] hover:bg-blue-800 text-white rounded-xl font-extrabold cursor-pointer">
               Guardar Visita en PostgreSQL y Generar QR
             </button>
           </form>
@@ -348,7 +348,7 @@ export default function OficinaVirtualMobilePanel() {
               <CheckCircle2 className="w-7 h-7 text-emerald-600 mx-auto" />
               <p className="font-black text-emerald-900">¡Visita Registrada con Comprobante QR!</p>
               <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-emerald-200 font-mono font-black text-slate-900">
-                <QrCode className="w-5 h-5 text-[#162A60]" />
+                <QrCode className="w-5 h-5 text-[#0065b0]" />
                 <span>{visitaQrResult.folioQr}</span>
               </div>
               <p className="text-[10px] text-emerald-700">DV #{visitaQrResult.noDist} · Guardado en tabla VisitaMovilGps</p>

@@ -167,16 +167,16 @@ export default function Sidebar({
                           title={isCollapsed ? item.name : undefined}
                           className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition group ${
                             isActive
-                              ? 'bg-slate-900 text-white shadow-xs font-bold'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                              ? 'bg-[#0065b0] text-white shadow-xs font-bold'
+                              : 'text-slate-600 hover:bg-[#edf6fc] hover:text-[#0065b0]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               className={`w-4 h-4 shrink-0 transition ${
                                 isActive
-                                  ? 'text-white'
-                                  : 'text-slate-400 group-hover:text-slate-700'
+                                  ? 'text-[#fec62c]'
+                                  : 'text-slate-400 group-hover:text-[#0065b0]'
                               }`}
                             />
                             {!isCollapsed && (
@@ -193,15 +193,15 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Bottom: User Profile Card (Dana Okafor Ballast Style) */}
-        <div className="p-3 border-t border-slate-100 bg-white">
+        {/* Bottom: User Profile Card */}
+        <div className="p-3 border-t border-[#7a4602]/15 bg-white">
           <div
-            className={`flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200/70 ${
+            className={`flex items-center justify-between p-2 rounded-xl bg-[#f4f8fc] border border-[#0065b0]/15 ${
               isCollapsed ? 'flex-col gap-2' : ''
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#0065b0] text-white font-bold text-xs flex items-center justify-center shrink-0">
                 {currentUser.avatarInitials || 'LH'}
               </div>
 

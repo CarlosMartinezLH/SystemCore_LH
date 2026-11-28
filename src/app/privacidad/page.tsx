@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacidadPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="bg-[#132A60] text-white border-b border-blue-900/60">
+      <header className="bg-[#0065b0] text-white border-b-4 border-[#fec62c]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src="/lanahora-logo.png" alt="Financiera LanAhora" className="h-8 w-auto object-contain bg-white rounded-lg px-2 py-1" />
@@ -34,7 +34,7 @@ export default function PrivacidadPage() {
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2 text-[#132A60]">
+          <div className="flex items-center gap-2 text-[#0065b0]">
             <Shield className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-bold">1. Responsable y Finalidades del Tratamiento</h2>
           </div>
@@ -51,7 +51,7 @@ export default function PrivacidadPage() {
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2 text-[#132A60]">
+          <div className="flex items-center gap-2 text-[#0065b0]">
             <Lock className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-bold">2. Transferencias y Derechos ARCO</h2>
           </div>
@@ -71,7 +71,7 @@ export default function PrivacidadPage() {
         </section>
 
         <section id="cookies" className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2 text-[#132A60]">
+          <div className="flex items-center gap-2 text-[#0065b0]">
             <Cookie className="w-5 h-5" />
             <h2 className="text-base sm:text-lg font-bold">3. Política de Cookies y Analítica</h2>
           </div>

@@ -5,8 +5,8 @@
   "start_url": "/lanapp",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#132A60",
-  "theme_color": "#132A60",
+  "background_color": "#0065b0",
+  "theme_color": "#0065b0",
   "icons": [
     {
       "src": "/icon.png",

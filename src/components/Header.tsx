@@ -297,22 +297,22 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs select-none transition-all">
+    <header className="sticky top-0 z-40 bg-white border-t-[3px] border-t-[#0065b0] border-b border-[#7a4602]/15 shadow-xs select-none transition-all">
       <div className="w-full px-3 sm:px-4 lg:px-5 py-2 flex items-center justify-between gap-2">
-        {/* Left: Brand Logo */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Left: Brand Logo (respetando Área de Reserva p. 05) */}
+        <div className="flex items-center gap-3 shrink-0">
           <div
             onClick={() => handleSelectModule('core_dashboard')}
-            className="flex items-center cursor-pointer transition hover:opacity-90"
+            className="flex items-center px-1 py-0.5 cursor-pointer transition hover:opacity-90"
             title="Ir a Inicio"
           >
             <img
               src="/lanahora-logo.png"
-              alt="LanAhora Core"
-              className="h-7 max-h-7 object-contain"
+              alt="Financiera LanAhora"
+              className="h-8 max-h-8 w-auto object-contain"
             />
           </div>
-          <div className="h-5 w-px bg-slate-200 hidden xl:block" />
+          <div className="h-5 w-px bg-[#7a4602]/20 hidden xl:block" />
         </div>
 
         {/* Center: Domain-Grouped Horizontal Menu (Desktop) */}

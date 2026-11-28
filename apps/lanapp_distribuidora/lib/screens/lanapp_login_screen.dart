@@ -85,7 +85,7 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
             children: [
               const Text(
                 'Activar cuenta Distribuidora',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF162A60)),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0065B0)),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -129,11 +129,11 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
               ],
               if (statusMsg.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Text(statusMsg, style: const TextStyle(fontSize: 12, color: Color(0xFF162A60))),
+                Text(statusMsg, style: const TextStyle(fontSize: 12, color: Color(0xFF0065B0))),
               ],
               const SizedBox(height: 14),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF162A60)),
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0065B0)),
                 onPressed: () async {
                   final noDist = int.tryParse(distCtrl.text.trim()) ?? 0;
                   if (noDist <= 0) {
@@ -177,7 +177,7 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF162A60),
+      backgroundColor: const Color(0xFF0065B0),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -201,7 +201,7 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF162A60),
+                            color: Color(0xFF0065B0),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -255,7 +255,7 @@ class _LanAppLoginScreenState extends State<LanAppLoginScreen> {
                         const SizedBox(height: 18),
                         FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF162A60),
+                            backgroundColor: const Color(0xFF0065B0),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),

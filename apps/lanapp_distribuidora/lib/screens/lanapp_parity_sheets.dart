@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/core_api_service.dart';
 
-const Color _kNavy = Color(0xFF162A60);
+const Color _kNavy = Color(0xFF0065B0);
 const Color _kRoyal = Color(0xFF2563EB);
 const Color _kCanvas = Color(0xFFF5F7FB);
 const Color _kGold = Color(0xFFFACC15);

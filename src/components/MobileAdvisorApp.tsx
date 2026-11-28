@@ -343,7 +343,7 @@ export default function MobileAdvisorApp({
             onClick={() => setAppMode('oficina')}
             className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold transition ${
               appMode === 'oficina'
-                ? 'bg-[#162A60] text-white shadow-xs'
+                ? 'bg-[#0065b0] text-white shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >

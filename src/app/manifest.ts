@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Aplicación oficial para Distribuidoras LanAhora - Vales digitales, créditos y comisiones',
     start_url: '/lanapp',
     display: 'standalone',
-    background_color: '#132A60',
-    theme_color: '#132A60',
+    background_color: '#0065b0',
+    theme_color: '#0065b0',
     orientation: 'portrait',
     icons: [
       {

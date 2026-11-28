@@ -35,10 +35,10 @@ class _LanAppState extends State<LanApp> {
       theme: ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: const Color(0xFFF5F7FB),
-        primaryColor: const Color(0xFF162A60),
+        primaryColor: const Color(0xFF0065B0),
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFF162A60),
-          secondary: Color(0xFFFACC15),
+          primary: Color(0xFF0065B0),
+          secondary: Color(0xFFFEC62C),
           surface: Colors.white,
         ),
         fontFamily: 'sans-serif',
@@ -569,10 +569,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                                   width: 42,
                                   height: 42,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF162A60),
+                                    color: const Color(0xFF0065B0),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: const Icon(Icons.support_agent_rounded, color: Color(0xFFFACC15), size: 24),
+                                  child: const Icon(Icons.support_agent_rounded, color: Color(0xFFFEC62C), size: 24),
                                 ),
                                 Positioned(
                                   bottom: 0,
@@ -595,7 +595,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                               children: [
                                 const Text(
                                   'Carlos Martínez',
-                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF162A60)),
+                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF0065B0)),
                                 ),
                                 Row(
                                   children: const [
@@ -623,7 +623,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ),
                       child: Row(
                         children: [
-                          Text(ticket['id'] ?? 'TK-1082', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10.5, color: Color(0xFF162A60))),
+                          Text(ticket['id'] ?? 'TK-1082', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10.5, color: Color(0xFF0065B0))),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -651,7 +651,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                               constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: isMe ? const Color(0xFF162A60) : const Color(0xFFF1F5F9),
+                                color: isMe ? const Color(0xFF0065B0) : const Color(0xFFF1F5F9),
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Column(
@@ -662,7 +662,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.bold,
-                                      color: isMe ? const Color(0xFFFACC15) : const Color(0xFF64748B),
+                                      color: isMe ? const Color(0xFFFEC62C) : const Color(0xFF64748B),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -712,7 +712,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.send_rounded, color: Color(0xFF162A60), size: 20),
+                            icon: const Icon(Icons.send_rounded, color: Color(0xFF0065B0), size: 20),
                             onPressed: () {
                               final txt = chatTextCtrl.text.trim();
                               if (txt.isEmpty) return;
@@ -799,7 +799,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       children: [
                         const Text(
                           'Nuevo Ticket de Soporte',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Color(0xFF64748B)),
@@ -808,7 +808,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Text('CATEGORÍA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('CATEGORÍA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -837,7 +837,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text('ASUNTO / MOTIVO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('ASUNTO / MOTIVO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: asuntoCtrl,
@@ -848,11 +848,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text('DETALLE DE LA SOLICITUD', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('DETALLE DE LA SOLICITUD', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: detalleCtrl,
@@ -864,7 +864,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -873,7 +873,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF162A60),
+                          backgroundColor: const Color(0xFF0065B0),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         onPressed: () {
@@ -962,10 +962,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF162A60),
+                        color: const Color(0xFF0065B0),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.receipt_long_rounded, color: Color(0xFFFACC15), size: 22),
+                      child: const Icon(Icons.receipt_long_rounded, color: Color(0xFFFEC62C), size: 22),
                     ),
                     const SizedBox(width: 12),
                     Column(
@@ -973,7 +973,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       children: [
                         Text(
                           'Folio Vale #${vale['noVale']}',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                         ),
                         Text('Cliente ID: ${vale['id']} • Canje: ${vale['fechaCanje']}', style: const TextStyle(fontSize: 11, color: Color(0xFF718096))),
                       ],
@@ -991,7 +991,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             // Nombre y Teléfono del Cliente
             Text(
               vale['nombre'],
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
             ),
             const SizedBox(height: 4),
             Row(
@@ -1034,7 +1034,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     children: [
                       const Text('Monto Vale', style: TextStyle(fontSize: 9.5, color: Color(0xFF718096))),
                       const SizedBox(height: 2),
-                      Text('\$${vale['montoPrestado'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                      Text('\$${vale['montoPrestado'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                     ],
                   ),
                   Container(width: 1, height: 26, color: Colors.black12),
@@ -1042,7 +1042,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     children: [
                       const Text('Cuota Quincenal', style: TextStyle(fontSize: 9.5, color: Color(0xFF718096))),
                       const SizedBox(height: 2),
-                      Text('\$${vale['cuotaQuincenal'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF16A34A))),
+                      Text('\$${vale['cuotaQuincenal'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF43AF37))),
                     ],
                   ),
                   Container(width: 1, height: 26, color: Colors.black12),
@@ -1061,7 +1061,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             // Título Tabla Amortización
             const Text(
               'Tabla de Amortización Quincenal',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
             ),
             const SizedBox(height: 8),
 
@@ -1137,7 +1137,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Recordatorio de cobro enviado por WhatsApp a ${vale['nombre']}'),
-                          backgroundColor: const Color(0xFF16A34A),
+                          backgroundColor: const Color(0xFF43AF37),
                         ),
                       );
                     },
@@ -1149,7 +1149,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF162A60),
+                      backgroundColor: const Color(0xFF0065B0),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1159,7 +1159,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Comprobante SPEI STP de ${vale['nombre']} generado exitosamente.'),
-                          backgroundColor: const Color(0xFF162A60),
+                          backgroundColor: const Color(0xFF0065B0),
                         ),
                       );
                     },
@@ -1211,7 +1211,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     SizedBox(width: 8),
                     Text(
                       'Lanapuntos y Recompensas',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                     ),
                   ],
                 ),
@@ -1233,7 +1233,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   Text('TUS LANAPUNTOS ACUMULADOS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF854D0E))),
                   SizedBox(height: 4),
                   Text('16,125 pts', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF854D0E))),
-                  Text('Equivalente a \$300.00 MXN en efectivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF16A34A))),
+                  Text('Equivalente a \$300.00 MXN en efectivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF43AF37))),
                 ],
               ),
             ),
@@ -1252,7 +1252,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('LANA-CONCE1004', style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF162A60))),
+                  const Text('LANA-CONCE1004', style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF0065B0))),
                   InkWell(
                     onTap: () {
                       Clipboard.setData(const ClipboardData(text: 'LANA-CONCE1004'));
@@ -1311,7 +1311,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                     SizedBox(width: 8),
                     Text(
                       'LanaTienda Comercios Afiliados',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                     ),
                   ],
                 ),
@@ -1347,7 +1347,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text('Comercios Afiliados en Saltillo:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF162A60))),
+            const Text('Comercios Afiliados en Saltillo:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF0065B0))),
             const SizedBox(height: 8),
             _buildComercioTile('Mueblería La Fama Saltillo', 'Línea blanca, salas y recámaras', Icons.chair_rounded),
             _buildComercioTile('Elektra Centro Saltillo', 'Telefonía y electrodomésticos', Icons.phone_android_rounded),
@@ -1376,7 +1376,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(nombre, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF162A60))),
+                Text(nombre, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0065B0))),
                 Text(sub, style: const TextStyle(fontSize: 10, color: Color(0xFF718096))),
               ],
             ),
@@ -1455,23 +1455,23 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             UserAccountsDrawerHeader(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF162A60), Color(0xFF1E3A8A)],
+                  colors: [Color(0xFF0065B0), Color(0xFF004E8A)],
                 ),
               ),
               currentAccountPicture: Container(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFFFACC15), Color(0xFFEAB308)]),
+                  gradient: const LinearGradient(colors: [Color(0xFFFEC62C), Color(0xFFEAB308)]),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),
                 alignment: Alignment.center,
-                child: Text(_computeInitials(_dvNombre), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF162A60), fontSize: 20)),
+                child: Text(_computeInitials(_dvNombre), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF0065B0), fontSize: 20)),
               ),
               accountName: Text(_dvNombre, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               accountEmail: Text('DV $_noDist • Sucursal $_dvSucursal • Nivel $_dvNivel'),
             ),
             ListTile(
-              leading: const Icon(Icons.assignment_outlined, color: Color(0xFF162A60)),
+              leading: const Icon(Icons.assignment_outlined, color: Color(0xFF0065B0)),
               title: const Text('Relación de Cobranza (Core)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('Documento oficial quincenal del corte'),
               onTap: () {
@@ -1480,7 +1480,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.monetization_on_outlined, color: Color(0xFF162A60)),
+              leading: const Icon(Icons.monetization_on_outlined, color: Color(0xFF0065B0)),
               title: const Text('Mis Vales y Línea ValeLana', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: Text('${_formatMxMoney(_dvDisponible)} disponible de ${_formatMxMoney(_dvLimite)}'),
               onTap: () {
@@ -1507,7 +1507,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF162A60)),
+              leading: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF0065B0)),
               title: const Text('Valeras Físicas y Digitales', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('86 folios digitales • Cancelar/Bloquear vale'),
               onTap: () {
@@ -1534,7 +1534,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.badge_outlined, color: Color(0xFF162A60)),
+              leading: const Icon(Icons.badge_outlined, color: Color(0xFF0065B0)),
               title: const Text('Expediente Cliente 360° / KYC', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('5 secciones, bloqueo y CURP proxy seguro'),
               onTap: () {
@@ -1544,7 +1544,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.phone_outlined, color: Color(0xFF16A34A)),
+              leading: const Icon(Icons.phone_outlined, color: Color(0xFF43AF37)),
               title: const Text('Coordinador Asignado', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('José Miguel González (844-329-8471)'),
               onTap: () {
@@ -1553,7 +1553,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.lock_outline, color: Color(0xFF162A60)),
+              leading: const Icon(Icons.lock_outline, color: Color(0xFF0065B0)),
               title: const Text('Acceso Seguro, OTP y Contacto', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('Activar cuenta o restablecer contraseña'),
               onTap: () {
@@ -1620,7 +1620,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             Icon(
               icon,
               size: 22,
-              color: isSelected ? const Color(0xFF162A60) : const Color(0xFFA0AEC0),
+              color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFA0AEC0),
             ),
             const SizedBox(height: 3),
             Text(
@@ -1628,7 +1628,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? const Color(0xFF162A60) : const Color(0xFFA0AEC0),
+                color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFA0AEC0),
               ),
             ),
           ],
@@ -1644,11 +1644,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF162A60),
+          color: const Color(0xFF0065B0),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF162A60).withOpacity(0.25),
+              color: const Color(0xFF0065B0).withOpacity(0.25),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -1657,7 +1657,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: const Color(0xFFFACC15)),
+            Icon(icon, size: 18, color: const Color(0xFFFEC62C)),
             const SizedBox(width: 5),
             Text(
               label,
@@ -1689,7 +1689,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 Icon(
                   icon,
                   size: 22,
-                  color: isSelected ? const Color(0xFF162A60) : const Color(0xFFA0AEC0),
+                  color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFA0AEC0),
                 ),
                 if (_isSupportOnline)
                   Positioned(
@@ -1720,7 +1720,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? const Color(0xFF162A60) : const Color(0xFFA0AEC0),
+                color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFA0AEC0),
               ),
             ),
           ],
@@ -1799,7 +1799,7 @@ class DashboardHomeView extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.notes_rounded, color: Color(0xFF162A60), size: 22),
+                    child: const Icon(Icons.notes_rounded, color: Color(0xFF0065B0), size: 22),
                   ),
                 ),
                 Row(
@@ -1807,7 +1807,7 @@ class DashboardHomeView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF162A60).withOpacity(0.08),
+                        color: const Color(0xFF0065B0).withOpacity(0.08),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
@@ -1819,7 +1819,7 @@ class DashboardHomeView extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF162A60),
+                              color: Color(0xFF0065B0),
                             ),
                           ),
                         ],
@@ -1831,7 +1831,7 @@ class DashboardHomeView extends StatelessWidget {
                       height: 42,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
+                          colors: [Color(0xFFFEC62C), Color(0xFFEAB308)],
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
@@ -1849,7 +1849,7 @@ class DashboardHomeView extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF162A60),
+                          color: Color(0xFF0065B0),
                         ),
                       ),
                     ),
@@ -1865,7 +1865,7 @@ class DashboardHomeView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF162A60),
+                color: Color(0xFF0065B0),
                 letterSpacing: -0.5,
               ),
             ),
@@ -1896,12 +1896,12 @@ class DashboardHomeView extends StatelessWidget {
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF162A60) : const Color(0xFFE8EDF5),
+                          color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFE8EDF5),
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFF162A60).withOpacity(0.2),
+                                    color: const Color(0xFF0065B0).withOpacity(0.2),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -1982,7 +1982,7 @@ class DashboardHomeView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF162A60),
+                    color: Color(0xFF0065B0),
                   ),
                 ),
                 InkWell(
@@ -1992,7 +1992,7 @@ class DashboardHomeView extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF162A60),
+                      color: Color(0xFF0065B0),
                     ),
                   ),
                 ),
@@ -2027,12 +2027,12 @@ class DashboardHomeView extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF162A60),
+                            color: const Color(0xFF0065B0),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Icon(
                             Icons.receipt_long_rounded,
-                            color: Color(0xFFFACC15),
+                            color: Color(0xFFFEC62C),
                             size: 20,
                           ),
                         ),
@@ -2048,7 +2048,7 @@ class DashboardHomeView extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF162A60),
+                                  color: Color(0xFF0065B0),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -2074,7 +2074,7 @@ class DashboardHomeView extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF16A34A),
+                                color: Color(0xFF43AF37),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -2083,7 +2083,7 @@ class DashboardHomeView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
-                                color: c['alCorriente'] ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
+                                color: c['alCorriente'] ? const Color(0xFF43AF37) : const Color(0xFFEA580C),
                               ),
                             ),
                           ],
@@ -2126,7 +2126,7 @@ class DashboardHomeView extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: isPrimary
               ? const LinearGradient(
-                  colors: [Color(0xFF162A60), Color(0xFF223E8C)],
+                  colors: [Color(0xFF0065B0), Color(0xFF223E8C)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 )
@@ -2138,7 +2138,7 @@ class DashboardHomeView extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF162A60).withOpacity(0.28),
+              color: const Color(0xFF0065B0).withOpacity(0.28),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -2165,7 +2165,7 @@ class DashboardHomeView extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 8.5,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFFACC15),
+                        color: Color(0xFFFEC62C),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -2173,7 +2173,7 @@ class DashboardHomeView extends StatelessWidget {
                 ),
                 Icon(
                   isPrimary ? Icons.monetization_on : Icons.storefront,
-                  color: isPrimary ? const Color(0xFFFACC15) : const Color(0xFF38BDF8),
+                  color: isPrimary ? const Color(0xFFFEC62C) : const Color(0xFF38BDF8),
                   size: 18,
                 ),
               ],
@@ -2231,7 +2231,7 @@ class DashboardHomeView extends StatelessWidget {
                     value: progressValue.clamp(0.0, 1.0),
                     minHeight: 5,
                     backgroundColor: Colors.white12,
-                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFACC15)),
+                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFEC62C)),
                   ),
                 ),
               ],
@@ -2297,9 +2297,9 @@ class RelacionCobranzaCoreView extends StatelessWidget {
         elevation: 0.5,
         title: const Text(
           'Relación de Cobranza Quincenal',
-          style: TextStyle(color: Color(0xFF162A60), fontWeight: FontWeight.w900, fontSize: 16),
+          style: TextStyle(color: Color(0xFF0065B0), fontWeight: FontWeight.w900, fontSize: 16),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF162A60)),
+        iconTheme: const IconThemeData(color: Color(0xFF0065B0)),
         actions: [
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -2340,7 +2340,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF162A60), Color(0xFF1D4ED8)]),
+                          gradient: const LinearGradient(colors: [Color(0xFF0065B0), Color(0xFF1D4ED8)]),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Text('LH', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
@@ -2350,7 +2350,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('SUCURSAL OPERATIVA', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
-                          Text(sucursal, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                          Text(sucursal, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                           const Text('Financiera LanAhora', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
                         ],
                       ),
@@ -2366,7 +2366,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: Colors.black12),
                         ),
-                        child: const Text('CORTE: 08/NOV/2026', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF162A60))),
+                        child: const Text('CORTE: 08/NOV/2026', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF0065B0))),
                       ),
                       const SizedBox(height: 4),
                       Container(
@@ -2424,13 +2424,13 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                         children: [
                           const Icon(Icons.stars, color: Color(0xFFEAB308), size: 16),
                           const SizedBox(width: 4),
-                          Text('$pts pts', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                          Text('$pts pts', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                         ],
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(nombre, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                  Text(nombre, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                   const SizedBox(height: 2),
                   Text('SUCURSAL $sucursal • FINANCIERA LANAHORA', style: const TextStyle(fontSize: 10, color: Color(0xFF718096))),
                 ],
@@ -2455,7 +2455,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                         const Text('VALE LANA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
                         const SizedBox(height: 2),
                         Text(_formatMxMoney(limite), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('${_formatMxMoney(disponible)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                        Text('${_formatMxMoney(disponible)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF43AF37))),
                       ],
                     ),
                   ),
@@ -2475,7 +2475,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                         const Text('LANATIENDA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
                         const SizedBox(height: 2),
                         Text(_formatMxMoney(lineaTienda), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('${_formatMxMoney(dispTienda)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                        Text('${_formatMxMoney(dispTienda)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF43AF37))),
                       ],
                     ),
                   ),
@@ -2495,7 +2495,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                         Text('CRÉD. PERSONAL', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
                         SizedBox(height: 2),
                         Text('\$15,000.00', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('\$15,000.00 disp.', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                        Text('\$15,000.00 disp.', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF43AF37))),
                       ],
                     ),
                   ),
@@ -2528,7 +2528,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                           children: const [
                             CircleAvatar(radius: 4, backgroundColor: Color(0xFF1D4ED8)),
                             SizedBox(width: 8),
-                            Text('RESTRUCTURA CLIENTE FINAL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                            Text('RESTRUCTURA CLIENTE FINAL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                           ],
                         ),
                         Text('${vales.length} registros', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
@@ -2609,7 +2609,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF162A60),
+                color: const Color(0xFF0065B0),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -2635,7 +2635,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text('PAGO REQUERIDO AL CORTE', style: TextStyle(color: Color(0xFFFACC15), fontSize: 10, fontWeight: FontWeight.bold)),
+                          const Text('PAGO REQUERIDO AL CORTE', style: TextStyle(color: Color(0xFFFEC62C), fontSize: 10, fontWeight: FontWeight.bold)),
                           Text('\$${totalPagoCliente.toStringAsFixed(2)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
                         ],
                       ),
@@ -2666,7 +2666,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
-                        Text('BONIFICACIONES POR PRONTO PAGO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                        Text('BONIFICACIONES POR PRONTO PAGO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                         Text('Escala oficial calculada sobre el total de la relación', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
                       ],
                     ),
@@ -2688,9 +2688,9 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                       ...bonificaciones.map((b) => TableRow(
                         children: [
                           Padding(padding: const EdgeInsets.all(7), child: Text(b['fecha'], style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
-                          Padding(padding: const EdgeInsets.all(7), child: Text(b['porc'], style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Color(0xFF16A34A)), textAlign: TextAlign.center)),
+                          Padding(padding: const EdgeInsets.all(7), child: Text(b['porc'], style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Color(0xFF43AF37)), textAlign: TextAlign.center)),
                           Padding(padding: const EdgeInsets.all(7), child: Text('\$${b['neto'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800), textAlign: TextAlign.center)),
-                          Padding(padding: const EdgeInsets.all(7), child: Text('\$${b['banorte'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Color(0xFF162A60)), textAlign: TextAlign.center)),
+                          Padding(padding: const EdgeInsets.all(7), child: Text('\$${b['banorte'].toStringAsFixed(2)}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)), textAlign: TextAlign.center)),
                         ],
                       )),
                     ],
@@ -2738,7 +2738,7 @@ class _CreateValeViewState extends State<CreateValeView> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.only(left: 20, right: 20, top: 44, bottom: 24),
-          decoration: const BoxDecoration(color: Color(0xFF162A60)),
+          decoration: const BoxDecoration(color: Color(0xFF0065B0)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2754,7 +2754,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                 ],
               ),
               const SizedBox(height: 20),
-              const Text('CLIENTE ASIGNADO', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Color(0xFFFACC15), letterSpacing: 0.8)),
+              const Text('CLIENTE ASIGNADO', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Color(0xFFFEC62C), letterSpacing: 0.8)),
               const SizedBox(height: 4),
               Text(_selectedCliente, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
               const SizedBox(height: 12),
@@ -2776,7 +2776,7 @@ class _CreateValeViewState extends State<CreateValeView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Selecciona el Monto a Prestar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                  const Text('Selecciona el Monto a Prestar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -2789,16 +2789,16 @@ class _CreateValeViewState extends State<CreateValeView> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF162A60) : Colors.white,
+                            color: isSelected ? const Color(0xFF0065B0) : Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: isSelected ? const Color(0xFF162A60) : Colors.black12),
+                            border: Border.all(color: isSelected ? const Color(0xFF0065B0) : Colors.black12),
                           ),
                           child: Text(
                             '\$${_montos[idx].toStringAsFixed(0)} MXN',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: isSelected ? Colors.white : const Color(0xFF162A60),
+                              color: isSelected ? Colors.white : const Color(0xFF0065B0),
                             ),
                           ),
                         ),
@@ -2806,7 +2806,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                     }),
                   ),
                   const SizedBox(height: 20),
-                  const Text('Plazo en Quincenas', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                  const Text('Plazo en Quincenas', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -2819,7 +2819,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF162A60) : const Color(0xFFE8EDF5),
+                            color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFE8EDF5),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
@@ -2851,7 +2851,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text('Pago por quincena:', style: TextStyle(fontSize: 13, color: Color(0xFF718096))),
-                            Text('\$${pagoQuincenal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                            Text('\$${pagoQuincenal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF0065B0))),
                           ],
                         ),
                         const Divider(height: 16),
@@ -2859,7 +2859,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: const [
                             Text('Canje de dinero:', style: TextStyle(fontSize: 12, color: Color(0xFF718096))),
-                            Text('SPEI 24/7 STP Instantáneo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                            Text('SPEI 24/7 STP Instantáneo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF43AF37))),
                           ],
                         ),
                       ],
@@ -2870,7 +2870,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF162A60),
+                        backgroundColor: const Color(0xFF0065B0),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
@@ -2880,7 +2880,7 @@ class _CreateValeViewState extends State<CreateValeView> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('¡Vale de \$${monto.toStringAsFixed(0)} emitido exitosamente con folio STP!'),
-                            backgroundColor: const Color(0xFF16A34A),
+                            backgroundColor: const Color(0xFF43AF37),
                           ),
                         );
                         widget.onDone();
@@ -3038,10 +3038,10 @@ class _ClientesListViewState extends State<ClientesListView> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF162A60),
+                                color: const Color(0xFF0065B0),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.person_add_alt_1, color: Color(0xFFFACC15), size: 20),
+                              child: const Icon(Icons.person_add_alt_1, color: Color(0xFFFEC62C), size: 20),
                             ),
                             const SizedBox(width: 10),
                             Column(
@@ -3049,7 +3049,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                               children: const [
                                 Text(
                                   'Nuevo Cliente Final',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                                 ),
                                 Text(
                                   'Cartera Concepción Montelongo DV 1004',
@@ -3068,7 +3068,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                     const SizedBox(height: 16),
 
                     // Nombre Completo
-                    const Text('NOMBRE COMPLETO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('NOMBRE COMPLETO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: nombreCtrl,
@@ -3081,13 +3081,13 @@ class _ClientesListViewState extends State<ClientesListView> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 12),
 
                     // Teléfono WhatsApp
-                    const Text('TELÉFONO CELULAR (WHATSAPP)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('TELÉFONO CELULAR (WHATSAPP)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: telefonoCtrl,
@@ -3100,13 +3100,13 @@ class _ClientesListViewState extends State<ClientesListView> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 12),
 
                     // Colonia / Domicilio en Saltillo
-                    const Text('COLONIA O DOMICILIO (SALTILLO)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                    const Text('COLONIA O DOMICILIO (SALTILLO)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     TextField(
                       controller: coloniaCtrl,
@@ -3118,7 +3118,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -3130,20 +3130,20 @@ class _ClientesListViewState extends State<ClientesListView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('LÍMITE SUGERIDO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                              const Text('LÍMITE SUGERIDO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                               const SizedBox(height: 6),
                               TextField(
                                 controller: limiteCtrl,
                                 keyboardType: TextInputType.number,
                                 decoration: InputDecoration(
                                   prefixText: '\$ ',
-                                  prefixStyle: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF162A60)),
+                                  prefixStyle: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0065B0)),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF162A60), width: 1.5)),
+                                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF0065B0), width: 1.5)),
                                 ),
                               ),
                             ],
@@ -3154,7 +3154,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('ESTATUS INICIAL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF162A60), letterSpacing: 0.5)),
+                              const Text('ESTATUS INICIAL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF0065B0), letterSpacing: 0.5)),
                               const SizedBox(height: 6),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -3194,7 +3194,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF162A60),
+                          backgroundColor: const Color(0xFF0065B0),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           elevation: 2,
                         ),
@@ -3263,7 +3263,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: const [
-                            Icon(Icons.save, color: Color(0xFFFACC15), size: 18),
+                            Icon(Icons.save, color: Color(0xFFFEC62C), size: 18),
                             SizedBox(width: 8),
                             Text(
                               'Guardar Cliente en Cartera',
@@ -3291,10 +3291,10 @@ class _ClientesListViewState extends State<ClientesListView> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF162A60) : const Color(0xFFE8EDF5),
+          color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFE8EDF5),
           borderRadius: BorderRadius.circular(20),
           boxShadow: isSelected
-              ? [BoxShadow(color: const Color(0xFF162A60).withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2))]
+              ? [BoxShadow(color: const Color(0xFF0065B0).withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2))]
               : null,
         ),
         child: Row(
@@ -3312,7 +3312,7 @@ class _ClientesListViewState extends State<ClientesListView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFFACC15) : const Color(0xFFCBD5E1),
+                color: isSelected ? const Color(0xFFFEC62C) : const Color(0xFFCBD5E1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -3320,7 +3320,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w900,
-                  color: isSelected ? const Color(0xFF162A60) : const Color(0xFF1E293B),
+                  color: isSelected ? const Color(0xFF0065B0) : const Color(0xFF1E293B),
                 ),
               ),
             ),
@@ -3352,7 +3352,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF162A60),
+                        color: Color(0xFF0065B0),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -3365,13 +3365,13 @@ class _ClientesListViewState extends State<ClientesListView> {
                 ElevatedButton.icon(
                   onPressed: () => _showNuevoClienteModal(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF162A60),
+                    backgroundColor: const Color(0xFF0065B0),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 1,
                   ),
-                  icon: const Icon(Icons.add_circle, color: Color(0xFFFACC15), size: 16),
+                  icon: const Icon(Icons.add_circle, color: Color(0xFFFEC62C), size: 16),
                   label: const Text(
                     'Nuevo',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
@@ -3427,7 +3427,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
-                  _buildFilterPill('Todos', _countTodos, const Color(0xFF162A60)),
+                  _buildFilterPill('Todos', _countTodos, const Color(0xFF0065B0)),
                   _buildFilterPill('Al Corriente', _countAlCorriente, const Color(0xFF059669)),
                   _buildFilterPill('Con Atraso', _countConAtraso, const Color(0xFFDC2626)),
                   _buildFilterPill('Prospectos', _countProspectos, const Color(0xFF0284C7)),
@@ -3543,7 +3543,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                                             ? const Color(0xFFFEE2E2)
                                             : isProspecto
                                                 ? const Color(0xFFFEF3C7)
-                                                : const Color(0xFF162A60),
+                                                : const Color(0xFF0065B0),
                                         borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Icon(
@@ -3552,7 +3552,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                                             ? const Color(0xFFDC2626)
                                             : isProspecto
                                                 ? const Color(0xFFD97706)
-                                                : const Color(0xFFFACC15),
+                                                : const Color(0xFFFEC62C),
                                         size: 22,
                                       ),
                                     ),
@@ -3570,7 +3570,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                                                   style: const TextStyle(
                                                     fontWeight: FontWeight.w900,
                                                     fontSize: 13.5,
-                                                    color: Color(0xFF162A60),
+                                                    color: Color(0xFF0065B0),
                                                   ),
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
@@ -3625,7 +3625,7 @@ class _ClientesListViewState extends State<ClientesListView> {
                                             children: [
                                               Text(
                                                 '\$${saldoCorriente.toStringAsFixed(2)}',
-                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                                               ),
                                               const SizedBox(width: 4),
                                               Text(
@@ -3679,13 +3679,13 @@ class _ClientesListViewState extends State<ClientesListView> {
                                             ),
                                             child: const Text(
                                               'Ver Ficha',
-                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF162A60)),
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0065B0)),
                                             ),
                                           ),
                                         const SizedBox(width: 4),
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF162A60),
+                                            backgroundColor: const Color(0xFF0065B0),
                                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                             minimumSize: Size.zero,
@@ -3778,7 +3778,7 @@ class _SoporteViewState extends State<SoporteView> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF162A60),
+                            color: Color(0xFF0065B0),
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -3790,10 +3790,10 @@ class _SoporteViewState extends State<SoporteView> {
                     ),
                     ElevatedButton.icon(
                       onPressed: widget.onNuevoTicket,
-                      icon: const Icon(Icons.add_circle_outline, size: 16, color: Color(0xFF162A60)),
-                      label: const Text('Nuevo', style: TextStyle(color: Color(0xFF162A60), fontWeight: FontWeight.w900, fontSize: 12)),
+                      icon: const Icon(Icons.add_circle_outline, size: 16, color: Color(0xFF0065B0)),
+                      label: const Text('Nuevo', style: TextStyle(color: Color(0xFF0065B0), fontWeight: FontWeight.w900, fontSize: 12)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFACC15),
+                        backgroundColor: const Color(0xFFFEC62C),
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -3811,14 +3811,14 @@ class _SoporteViewState extends State<SoporteView> {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF162A60), Color(0xFF1E3A8A)],
+                      colors: [Color(0xFF0065B0), Color(0xFF004E8A)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF162A60).withOpacity(0.2),
+                        color: const Color(0xFF0065B0).withOpacity(0.2),
                         blurRadius: 12,
                         offset: const Offset(0, 5),
                       ),
@@ -3870,7 +3870,7 @@ class _SoporteViewState extends State<SoporteView> {
                               ),
                               child: Row(
                                 children: const [
-                                  Icon(Icons.bolt_rounded, size: 14, color: Color(0xFFFACC15)),
+                                  Icon(Icons.bolt_rounded, size: 14, color: Color(0xFFFEC62C)),
                                   SizedBox(width: 4),
                                   Text(
                                     'Resp: < 2 min',
@@ -3915,13 +3915,13 @@ class _SoporteViewState extends State<SoporteView> {
                                     widget.onNuevoTicket();
                                   }
                                 },
-                                icon: const Icon(Icons.chat_bubble_rounded, size: 16, color: Color(0xFF162A60)),
+                                icon: const Icon(Icons.chat_bubble_rounded, size: 16, color: Color(0xFF0065B0)),
                                 label: const Text(
                                   'Chatear con Soporte en Vivo',
-                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: Color(0xFF162A60)),
+                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: Color(0xFF0065B0)),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFACC15),
+                                  backgroundColor: const Color(0xFFFEC62C),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                   elevation: 0,
@@ -3963,14 +3963,14 @@ class _SoporteViewState extends State<SoporteView> {
                         children: [
                           Row(
                             children: const [
-                              Icon(Icons.access_time_filled_rounded, size: 18, color: Color(0xFF162A60)),
+                              Icon(Icons.access_time_filled_rounded, size: 18, color: Color(0xFF0065B0)),
                               SizedBox(width: 6),
                               Text(
                                 'Horarios de Atención Oficial',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF162A60),
+                                  color: Color(0xFF0065B0),
                                 ),
                               ),
                             ],
@@ -4013,7 +4013,7 @@ class _SoporteViewState extends State<SoporteView> {
                                   SizedBox(height: 2),
                                   Text(
                                     '08:00 - 19:00 hrs',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                                   ),
                                   Text(
                                     'Jornada Continua',
@@ -4042,7 +4042,7 @@ class _SoporteViewState extends State<SoporteView> {
                                   SizedBox(height: 2),
                                   Text(
                                     '09:00 - 14:00 hrs',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                                   ),
                                   Text(
                                     'Mediodía / Cierres',
@@ -4100,7 +4100,7 @@ class _SoporteViewState extends State<SoporteView> {
                           children: const [
                             Text(
                               'Coordinador: José Miguel González',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                             ),
                             Text(
                               'Sucursal Saltillo Victoria • Tel: 844-329-8471',
@@ -4144,7 +4144,7 @@ class _SoporteViewState extends State<SoporteView> {
                           style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF162A60),
+                            color: Color(0xFF0065B0),
                           ),
                         ),
                         TextButton(
@@ -4156,7 +4156,7 @@ class _SoporteViewState extends State<SoporteView> {
                           ),
                           child: const Text(
                             '+ Levantar caso',
-                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: Color(0xFF162A60)),
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: Color(0xFF0065B0)),
                           ),
                         ),
                       ],
@@ -4259,7 +4259,7 @@ class _SoporteViewState extends State<SoporteView> {
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w900,
-                                            color: Color(0xFF162A60),
+                                            color: Color(0xFF0065B0),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
@@ -4357,7 +4357,7 @@ class _SoporteViewState extends State<SoporteView> {
                                             icon: const Icon(Icons.chat_bubble_outline, size: 12, color: Colors.white),
                                             label: const Text('Entrar al Chat', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF162A60),
+                                              backgroundColor: const Color(0xFF0065B0),
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                               minimumSize: Size.zero,
                                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -4367,8 +4367,8 @@ class _SoporteViewState extends State<SoporteView> {
                                         else
                                           TextButton.icon(
                                             onPressed: () => widget.onOpenChat(t),
-                                            icon: const Icon(Icons.visibility_outlined, size: 13, color: Color(0xFF162A60)),
-                                            label: const Text('Ver Detalle', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF162A60))),
+                                            icon: const Icon(Icons.visibility_outlined, size: 13, color: Color(0xFF0065B0)),
+                                            label: const Text('Ver Detalle', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0065B0))),
                                             style: TextButton.styleFrom(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                               minimumSize: Size.zero,
@@ -4403,10 +4403,10 @@ class _SoporteViewState extends State<SoporteView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF162A60) : Colors.white,
+          color: isSelected ? const Color(0xFF0065B0) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF162A60) : const Color(0xFFE2E8F0),
+            color: isSelected ? const Color(0xFF0065B0) : const Color(0xFFE2E8F0),
           ),
         ),
         child: Text(

@@ -332,29 +332,63 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-center items-center bg-[#f8fafc] text-slate-800 font-sans p-4 sm:p-6 select-none relative">
-      {/* Background Subtle Ambiance */}
-      <div className="fixed top-[-100px] left-[25%] w-[500px] h-[350px] bg-slate-200/40 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full flex flex-col justify-center items-center bg-[#f4f8fc] text-slate-800 font-sans p-4 sm:p-6 select-none relative overflow-hidden">
+      {/* Trazo curvo azul oficial (Manual de Identidad LanAhora, portada p. 01 y p. 23) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 800 500"
+        fill="none"
+        className="fixed -top-12 -left-16 w-[540px] max-w-[80vw] opacity-90 pointer-events-none"
+      >
+        <path
+          d="M-30 220 C 70 220, 110 130, 55 120 C 0 110, 10 270, 145 270 C 260 270, 290 120, 225 110 C 165 100, 190 220, 320 205 C 430 192, 470 50, 395 25 C 325 2, 345 110, 465 95 C 540 85, 575 20, 595 -30"
+          stroke="#0065b0"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 600 320"
+        fill="none"
+        className="fixed -bottom-16 -right-12 w-[460px] max-w-[75vw] opacity-20 pointer-events-none"
+      >
+        <path
+          d="M-20 260 C 140 310, 260 150, 410 175 C 520 192, 575 90, 620 20"
+          stroke="#0065b0"
+          strokeWidth="14"
+          strokeLinecap="round"
+        />
+      </svg>
+      <div className="fixed bottom-[-120px] left-[20%] w-[420px] h-[260px] bg-[#fec62c]/15 rounded-full blur-3xl pointer-events-none" />
 
       {/* Main Centered Login Card */}
-      <div className="w-full max-w-[380px] my-auto relative z-10">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-7 sm:p-8 space-y-6">
-          
-          {/* Top Logo & Title */}
-          <div className="text-center space-y-2">
-            <div className="flex justify-center">
+      <div className="w-full max-w-[396px] my-auto relative z-10">
+        <div className="bg-white rounded-3xl border border-[#7a4602]/15 shadow-[0_12px_40px_rgba(0,101,176,0.10)] overflow-hidden">
+          {/* Franja cromática oficial: Azul #0065b0 · Amarillo #fec62c · Verde #43af37 */}
+          <div className="h-1.5 w-full flex">
+            <div className="flex-1 bg-[#0065b0]" />
+            <div className="w-24 bg-[#fec62c]" />
+            <div className="w-10 bg-[#43af37]" />
+          </div>
+
+          <div className="p-7 sm:p-8 space-y-6">
+          {/* Top Logo & Title (respetando Área de Reserva p. 05 y reducción mín. ≥100px p. 07) */}
+          <div className="text-center space-y-3">
+            <div className="flex justify-center py-1.5">
               <img
                 src="/lanahora-logo.png"
-                alt="LanAhora"
-                className="h-11 w-auto object-contain"
+                alt="Financiera LanAhora — en Ti confiamos!"
+                className="h-14 w-auto min-w-[140px] object-contain"
               />
             </div>
+            <div className="h-px w-20 mx-auto bg-[#7a4602]/30" />
             <div>
-              <h1 className="text-base font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg font-extrabold text-[#0065b0] tracking-tight">
                 Iniciar Sesión
               </h1>
-              <p className="text-xs text-slate-500">
-                Introduce tus datos de acceso
+              <p className="text-xs text-slate-500 mt-0.5">
+                Introduce tus datos de acceso institucional
               </p>
             </div>
           </div>
@@ -414,7 +448,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       setErrorMessage(null);
                     }}
                     placeholder="carlos_martinez@lanahora.com"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 text-xs font-medium transition"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
                   />
                 </div>
               </div>
@@ -438,13 +472,13 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       setErrorMessage(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 text-xs font-medium transition"
+                    className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     tabIndex={-1}
-                    className="p-1 text-slate-400 hover:text-slate-600 absolute right-2.5 top-1/2 -translate-y-1/2 transition cursor-pointer"
+                    className="p-1 text-slate-400 hover:text-[#0065b0] absolute right-2.5 top-1/2 -translate-y-1/2 transition cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -454,13 +488,13 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
               {/* Minimalist, Clean Cloudflare Verification Row */}
               <div
                 onClick={handleTurnstileClick}
-                className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 transition cursor-pointer flex items-center justify-between text-xs"
+                className="p-2.5 rounded-xl border border-slate-200 bg-[#f4f8fc] hover:bg-[#edf6fc] transition cursor-pointer flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2">
                   {isTurnstileLoading ? (
-                    <Loader2 className="w-4 h-4 text-slate-600 animate-spin" />
+                    <Loader2 className="w-4 h-4 text-[#0065b0] animate-spin" />
                   ) : isTurnstileVerified ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#43af37] stroke-[2.5]" />
                   ) : (
                     <div className="w-3.5 h-3.5 rounded border border-slate-400 bg-white" />
                   )}
@@ -473,12 +507,12 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 </span>
               </div>
 
-              {/* Submit button */}
+              {/* Submit button (Azul LanAhora #0065b0) */}
               <div className="pt-1">
                 <button
                   type="submit"
                   disabled={isLoading || isLocked}
-                  className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] active:scale-[0.99] text-white font-bold text-xs shadow-sm shadow-[#0065b0]/25 transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? (
                     <>
@@ -586,7 +620,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 type="button"
                 onClick={() => executeVerifyTotp()}
                 disabled={isLoading || isLocked || totpDigits.some((d) => d === '')}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#0065b0] hover:bg-[#004e8a] active:scale-[0.99] text-white font-bold text-xs shadow-sm shadow-[#0065b0]/25 transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isLoading ? (
                   <>
@@ -603,7 +637,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 <button
                   type="button"
                   onClick={() => setShowBackupModal(true)}
-                  className="text-[11px] text-slate-400 hover:text-slate-700 transition"
+                  className="text-[11px] text-slate-400 hover:text-[#0065b0] transition"
                 >
                   ¿No tienes acceso al correo?
                 </button>
@@ -612,14 +646,15 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
           )}
 
           {/* Enlaces legales (Aviso Legal y Política de Privacidad) */}
-          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-[11px] text-slate-600">
-            <a href="/aviso-legal" className="hover:text-slate-900 underline">
+          <div className="pt-4 mt-4 border-t border-[#7a4602]/15 flex items-center justify-center gap-3 text-[11px] text-slate-600">
+            <a href="/aviso-legal" className="hover:text-[#0065b0] underline">
               Aviso Legal
             </a>
-            <span aria-hidden="true">•</span>
-            <a href="/privacidad" className="hover:text-slate-900 underline">
+            <span aria-hidden="true" className="text-[#7a4602]/40">•</span>
+            <a href="/privacidad" className="hover:text-[#0065b0] underline">
               Política de Privacidad
             </a>
+          </div>
           </div>
         </div>
       </div>
