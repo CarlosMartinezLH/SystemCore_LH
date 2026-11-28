@@ -202,7 +202,7 @@ class CoreApiService {
       headers: _headers,
       body: jsonEncode({
         'imagenAnversoBase64': anversoBase64,
-        'imagenReversoBase64': ?reversoBase64,
+        if (reversoBase64 != null) 'imagenReversoBase64': reversoBase64,
       }),
     );
     return jsonDecode(res.body) as Map<String, dynamic>;

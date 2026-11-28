@@ -1,0 +1,58 @@
+name: Build LanApp Distribuidora Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'HTTPS API URL del servidor AWS'
+        required: true
+        default: 'https://app.3-139-23-113.sslip.io'
+  push:
+    branches:
+      - develop
+      - main
+    paths:
+      - 'apps/lanapp_distribuidora/**'
+      - '.github/workflows/build-lanapp-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/lanapp_distribuidora
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run widget and unit tests
+        run: flutter test
+
+      - name: Build Release APK targeting AWS HTTPS
+        env:
+          API_URL: ${{ github.event.inputs.api_url || 'https://app.3-139-23-113.sslip.io' }}
+        run: |
+          flutter build apk --release --dart-define=SYSTEMCORE_API_URL=$API_URL
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/LanApp-Distribuidora-AWS.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LanApp-Distribuidora-AWS-APK
+          path: apps/lanapp_distribuidora/build/app/outputs/flutter-apk/LanApp-Distribuidora-AWS.apk
+          retention-days: 30
