@@ -500,39 +500,16 @@ export async function POST(req: Request) {
     }
 
     // -------------------------------------------------------------
-    // STEP 3: FIDO2 / WEBAUTHN / WINDOWS HELLO / PASSKEYS
+    // STEP 3: WEBAUTHN / WINDOWS HELLO DESHABILITADO (EVITAR BYPASS SIN VERIFICACIÓN CRIPTOGRÁFICA)
     // -------------------------------------------------------------
     if (step === 'webauthn_verify') {
-      const user = targetUser || INSTITUTIONAL_USERS[0]; // Administrador por defecto para biometría
-
-      const token = createSignedToken(user, deviceFingerprint, 'WEBAUTHN_PASSKEY');
-
-      failedAttemptsMap.delete(user.email.toLowerCase());
-
-      logSecurityEvent(
-        user,
-        deviceFingerprint,
-        'WEBAUTHN_PASSKEY',
-        'SUCCESS',
-        ip,
-        'Inicio de sesión biométrico exitoso mediante Windows Hello / FIDO2 Passkey'
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'El acceso con Windows Hello / Huella se encuentra deshabilitado temporalmente. Inicia sesión con correo y contraseña.',
+        },
+        { status: 403 }
       );
-
-      const session: UserSession & { token: string } = {
-        ...user,
-        token,
-        mfaMethod: 'WEBAUTHN_PASSKEY',
-        lastLoginAt: new Date().toISOString(),
-        lastLoginDevice: deviceFingerprint,
-        lastLoginIp: ip,
-        isNewDevice: false,
-      };
-
-      return NextResponse.json({
-        success: true,
-        session,
-        message: 'Acceso autorizado mediante biometría de hardware (Windows Hello / FIDO2).',
-      });
     }
 
     return NextResponse.json({ error: 'Paso de autenticación no reconocido' }, { status: 400 });

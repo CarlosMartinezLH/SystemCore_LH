@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Loader2,
   ShieldCheck,
-  Fingerprint,
   CheckCircle2,
   Clock,
   Eye,
@@ -25,12 +24,12 @@ interface LoginViewProps {
 }
 
 export default function LoginView({ onLoginSuccess }: LoginViewProps) {
-  // Navigation Steps: 'credentials' -> '2fa_totp' | 'webauthn'
-  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp' | 'webauthn'>('credentials');
+  // Navigation Steps: 'credentials' -> '2fa_totp'
+  const [currentStep, setCurrentStep] = useState<'credentials' | '2fa_totp'>('credentials');
 
-  // Step 1: Credentials State
-  const [email, setEmail] = useState('carlos_martinez@lanahora.com');
-  const [password, setPassword] = useState('lanahora2026');
+  // Step 1: Credentials State (sin credenciales precargadas en producción)
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isTurnstileVerified, setIsTurnstileVerified] = useState(true);
   const [isTurnstileLoading, setIsTurnstileLoading] = useState(false);
@@ -332,62 +331,6 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
     }
   };
 
-  // -------------------------------------------------------------
-  // LEVEL 2: WEBAUTHN / WINDOWS HELLO / FIDO2 PASSKEY
-  // -------------------------------------------------------------
-  const handleWindowsHelloLogin = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    setCurrentStep('webauthn');
-
-    try {
-      if (typeof window !== 'undefined' && window.PublicKeyCredential) {
-        try {
-          const challenge = new Uint8Array(32);
-          window.crypto.getRandomValues(challenge);
-          await navigator.credentials.get({
-            publicKey: {
-              challenge,
-              timeout: 60000,
-              userVerification: 'preferred',
-            },
-          });
-        } catch (credErr) {
-          console.warn('WebAuthn hardware fallback:', credErr);
-        }
-      }
-
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          step: 'webauthn_verify',
-          identifier: email.trim() || 'carlos_martinez@lanahora.com',
-          deviceFingerprint: deviceInfo,
-        }),
-      });
-
-      const data = await res.json();
-      setIsLoading(false);
-
-      if (res.ok && data.success && data.session) {
-        if (trustDevice) {
-          try {
-            localStorage.setItem('lanahora_trusted_device_until', String(Date.now() + 14 * 24 * 60 * 60 * 1000));
-          } catch {}
-        }
-        onLoginSuccess(data.session);
-      } else {
-        setCurrentStep('credentials');
-        setErrorMessage(data.error || 'No se pudo verificar con Windows Hello.');
-      }
-    } catch {
-      setIsLoading(false);
-      setCurrentStep('credentials');
-      setErrorMessage('Error al acceder al sensor biométrico.');
-    }
-  };
-
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center bg-[#f8fafc] text-slate-800 font-sans p-4 sm:p-6 select-none relative">
       {/* Background Subtle Ambiance */}
@@ -530,8 +473,8 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 </span>
               </div>
 
-              {/* Buttons: Credentials or Biometric */}
-              <div className="pt-1 space-y-2">
+              {/* Submit button */}
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={isLoading || isLocked}
@@ -548,24 +491,6 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       <ArrowRight className="w-3.5 h-3.5 text-white" />
                     </>
                   )}
-                </button>
-
-                <div className="relative flex items-center justify-center py-0.5">
-                  <div className="w-full border-t border-slate-200" />
-                  <span className="bg-white px-2.5 text-[11px] text-slate-400 font-medium">
-                    o
-                  </span>
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleWindowsHelloLogin}
-                  disabled={isLoading || isLocked}
-                  className="w-full py-2.5 rounded-xl border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer shadow-2xs"
-                >
-                  <Fingerprint className="w-4 h-4 text-slate-700" />
-                  <span>Iniciar con Windows Hello / Huella</span>
                 </button>
               </div>
             </form>
@@ -683,32 +608,6 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                   ¿No tienes acceso al correo?
                 </button>
               </div>
-            </div>
-          )}
-
-          {/* ========================================================= */}
-          {/* LEVEL 2: WEBAUTHN / WINDOWS HELLO MINIMALIST PROMPT       */}
-          {/* ========================================================= */}
-          {currentStep === 'webauthn' && (
-            <div className="py-6 text-center space-y-4 animate-in fade-in duration-150">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center mx-auto">
-                <Fingerprint className="w-6 h-6 animate-pulse" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-900">
-                  Windows Hello
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Toca tu sensor de huella o mira a la cámara...
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCurrentStep('credentials')}
-                className="text-xs text-slate-400 hover:text-slate-700 transition font-medium"
-              >
-                Cancelar
-              </button>
             </div>
           )}
 
