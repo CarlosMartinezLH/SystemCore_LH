@@ -248,10 +248,10 @@ export async function POST(req: Request) {
         );
       }
 
-      // Validar que se ingrese estrictamente un correo electrónico @lanahora.com
+      // Validar que se ingrese estrictamente un correo electrónico corporativo
       if (!identifier.includes('@')) {
         return NextResponse.json(
-          { error: 'Debes ingresar tu correo institucional (@lanahora.com), no tu nombre de usuario.' },
+          { error: 'Ingresa un correo electrónico válido.' },
           { status: 400 }
         );
       }
@@ -262,7 +262,7 @@ export async function POST(req: Request) {
         !cleanIdentifier.endsWith('@lanahora.com.mx')
       ) {
         return NextResponse.json(
-          { error: 'Acceso restringido. Solo se admiten correos corporativos (@lanahora.com).' },
+          { error: 'Acceso restringido. Verifica tu correo electrónico.' },
           { status: 403 }
         );
       }

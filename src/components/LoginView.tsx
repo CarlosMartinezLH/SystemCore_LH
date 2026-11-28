@@ -173,12 +173,12 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.includes('@')) {
-      setErrorMessage('Ingresa tu correo institucional (@lanahora.com).');
+      setErrorMessage('Ingresa un correo electrónico válido.');
       return;
     }
 
     if (!cleanEmail.endsWith('@lanahora.com') && !cleanEmail.endsWith('@lanahora.com.mx')) {
-      setErrorMessage('Solo se admiten correos corporativos (@lanahora.com).');
+      setErrorMessage('Acceso restringido. Verifica tu correo electrónico.');
       return;
     }
 
@@ -349,7 +349,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
     if (e) e.preventDefault();
     const target = resetEmail.trim().toLowerCase();
     if (!target || !target.includes('@')) {
-      setErrorMessage('Ingresa tu correo corporativo (@lanahora.com).');
+      setErrorMessage('Ingresa tu correo electrónico corporativo.');
       return;
     }
     setIsLoading(true);
@@ -620,7 +620,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       setEmail(e.target.value);
                       setErrorMessage(null);
                     }}
-                    placeholder="usuario@lanahora.com"
+                    placeholder="usuario@correo.com"
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
                   />
                 </div>
@@ -745,7 +745,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                   Hemos enviado un código de 6 dígitos a:
                 </p>
                 <div className="text-xs font-bold font-mono text-blue-700">
-                  {challengeUser?.maskedEmail || 'tu***@lanahora.com'}
+                  {challengeUser?.maskedEmail || 'tu***@correo.com'}
                 </div>
               </div>
 
@@ -871,7 +871,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       setResetEmail(e.target.value);
                       setErrorMessage(null);
                     }}
-                    placeholder="nombre@lanahora.com"
+                    placeholder="usuario@correo.com"
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
                   />
                 </div>
