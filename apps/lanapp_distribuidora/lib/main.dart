@@ -44,7 +44,17 @@ class _LanAppState extends State<LanApp> {
         fontFamily: 'sans-serif',
       ),
       home: _authenticated
-          ? MainNavigationShell(api: _api, distribuidora: _distribuidora)
+          ? MainNavigationShell(
+              api: _api,
+              distribuidora: _distribuidora,
+              onLogout: () {
+                _api.authToken = null;
+                setState(() {
+                  _distribuidora = const {};
+                  _authenticated = false;
+                });
+              },
+            )
           : LanAppLoginScreen(
               api: _api,
               onAuthenticated: (dv, token) {
@@ -62,15 +72,40 @@ class _LanAppState extends State<LanApp> {
   }
 }
 
+String _formatMxMoney(num value) {
+  final fixed = value.toDouble().toStringAsFixed(2);
+  final parts = fixed.split('.');
+  final intPart = parts[0];
+  final reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
+  final formattedInt = intPart.replaceAllMapped(reg, (m) => '${m[1]},');
+  return '\$$formattedInt.${parts[1]}';
+}
+
+String _computeInitials(String fullName) {
+  final words = fullName.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return 'LH';
+  if (words.length == 1) return words[0].substring(0, words[0].length >= 2 ? 2 : 1).toUpperCase();
+  return '${words[0][0]}${words[1][0]}'.toUpperCase();
+}
+
+String _titleCaseFirstName(String fullName) {
+  final words = fullName.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return 'Distribuidora';
+  final w = words.first;
+  return w[0].toUpperCase() + w.substring(1).toLowerCase();
+}
+
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({
     super.key,
     this.api,
     this.distribuidora = const {},
+    this.onLogout,
   });
 
   final CoreApiService? api;
   final Map<String, dynamic> distribuidora;
+  final VoidCallback? onLogout;
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -79,8 +114,81 @@ class MainNavigationShell extends StatefulWidget {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late final CoreApiService _coreApi = widget.api ?? CoreApiService();
+  late Map<String, dynamic> _dv = Map<String, dynamic>.from(widget.distribuidora);
   int _currentIndex = 0;
   int _selectedFilterPill = 0; // 0: Mis Vales, 1: LanaTienda, 2: Cobranza (Relación), 3: Lanapuntos
+
+  int get _noDist => (_dv['noDist'] is num) ? (_dv['noDist'] as num).toInt() : 1004;
+  String get _dvNombre => (_dv['nombre'] ?? _dv['nombreDistribuidor'] ?? 'Concepción Montelongo').toString();
+  String get _dvSucursal => (_dv['sucursal'] ?? 'Saltillo').toString();
+  String get _dvNivel => (_dv['nivel'] ?? 'PLATA').toString().toUpperCase();
+  double get _dvLimite => (_dv['creditoLimite'] is num) ? (_dv['creditoLimite'] as num).toDouble() : 55000.0;
+  double get _dvDisponible => (_dv['disponible'] is num) ? (_dv['disponible'] as num).toDouble() : 26843.10;
+  double get _dvLineaTienda => (_dv['lineaLanaTienda'] is num) ? (_dv['lineaLanaTienda'] as num).toDouble() : 17500.0;
+  double get _dvDispTienda => (_dv['disponibleLanaTienda'] is num) ? (_dv['disponibleLanaTienda'] as num).toDouble() : _dvLineaTienda;
+  int get _dvLanapuntos => (_dv['lanapuntos'] is num) ? (_dv['lanapuntos'] as num).toInt() : 16125;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_coreApi.authToken != null && _coreApi.authToken!.isNotEmpty) {
+      _syncLiveAwsData();
+    }
+  }
+
+  Future<void> _syncLiveAwsData() async {
+    try {
+      final resumenRes = await _coreApi.fetchResumenDistribuidor(_noDist);
+      final creditosRes = await _coreApi.fetchCreditos(_noDist);
+      if (!mounted) return;
+      setState(() {
+        if (resumenRes['distribuidor'] is Map<String, dynamic>) {
+          _dv = {
+            ..._dv,
+            ...(resumenRes['distribuidor'] as Map<String, dynamic>),
+          };
+        }
+        final rawCreditos = creditosRes['creditos'];
+        if (rawCreditos is List && rawCreditos.isNotEmpty) {
+          final mapped = rawCreditos.map<Map<String, dynamic>>((item) {
+            final c = item as Map<String, dynamic>;
+            final monto = (c['monto'] is num) ? (c['monto'] as num).toDouble() : 0.0;
+            final saldo = (c['saldo'] is num) ? (c['saldo'] as num).toDouble() : 0.0;
+            final plazos = (c['quincenasPlazo'] is num && (c['quincenasPlazo'] as num) > 0)
+                ? (c['quincenasPlazo'] as num).toInt()
+                : 12;
+            final cuota = saldo > 0 ? double.parse((saldo / plazos).toStringAsFixed(2)) : 0.0;
+            final estatus = (c['estatus'] ?? 'VIGENTE').toString();
+            final alCorriente = !estatus.toUpperCase().contains('VENC') && !estatus.toUpperCase().contains('ATRAS');
+            return {
+              'id': (c['creditoId'] ?? '').toString(),
+              'noVale': (c['noVale'] ?? '').toString(),
+              'nombre': (c['clienteNombre'] ?? 'Cliente LanAhora').toString(),
+              'telefono': '',
+              'fechaCanje': (c['fechaOtorgamiento'] ?? '-').toString(),
+              'plazo': '1/$plazos',
+              'montoPrestado': monto,
+              'cuotaQuincenal': cuota,
+              'saldoCorriente': saldo,
+              'saldoVencido': alCorriente ? 0.0 : cuota,
+              'pagoCliente': cuota,
+              'saldoDespuesPago': (saldo - cuota) > 0 ? double.parse((saldo - cuota).toStringAsFixed(2)) : 0.0,
+              'estado': estatus,
+              'alCorriente': alCorriente,
+              'amortizaciones': [
+                {'quincena': 1, 'fecha': 'Próximo corte', 'cuota': cuota, 'estado': 'POR COBRAR'},
+              ],
+            };
+          }).toList();
+          _vales
+            ..clear()
+            ..addAll(mapped);
+        }
+      });
+    } catch (_) {
+      // Mantener datos cargados en login/caché si hay intermitencia de red
+    }
+  }
 
   // Clientes y Vales con datos reales de la relación de cobranza de Concepción Montelongo DV 1004
   final List<Map<String, dynamic>> _vales = [
@@ -1072,7 +1180,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => RelacionCobranzaCoreView(vales: _vales),
+        builder: (context) => RelacionCobranzaCoreView(
+          vales: _vales,
+          distribuidora: _dv,
+        ),
       ),
     );
   }
@@ -1281,7 +1392,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     Widget currentBody;
     switch (_currentIndex) {
       case 1:
-        currentBody = RelacionCobranzaCoreView(vales: _vales);
+        currentBody = RelacionCobranzaCoreView(vales: _vales, distribuidora: _dv);
         break;
       case 2:
         currentBody = CreateValeView(
@@ -1328,6 +1439,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           selectedFilterIndex: _selectedFilterPill,
           onVerSeguimiento: (vale) => _showSeguimientoValeModal(vale),
           clientes: _vales,
+          distribuidora: _dv,
         );
     }
 
@@ -1353,10 +1465,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   border: Border.all(color: Colors.white, width: 2),
                 ),
                 alignment: Alignment.center,
-                child: const Text('CM', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF162A60), fontSize: 20)),
+                child: Text(_computeInitials(_dvNombre), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF162A60), fontSize: 20)),
               ),
-              accountName: const Text('Concepción Montelongo', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-              accountEmail: const Text('DV 1004 • Sucursal Saltillo • Nivel PLATA 10%'),
+              accountName: Text(_dvNombre, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              accountEmail: Text('DV $_noDist • Sucursal $_dvSucursal • Nivel $_dvNivel'),
             ),
             ListTile(
               leading: const Icon(Icons.assignment_outlined, color: Color(0xFF162A60)),
@@ -1370,7 +1482,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ListTile(
               leading: const Icon(Icons.monetization_on_outlined, color: Color(0xFF162A60)),
               title: const Text('Mis Vales y Línea ValeLana', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: const Text('\$26,843.10 disponible de \$55,000'),
+              subtitle: Text('${_formatMxMoney(_dvDisponible)} disponible de ${_formatMxMoney(_dvLimite)}'),
               onTap: () {
                 Navigator.pop(context);
                 setState(() => _currentIndex = 0);
@@ -1379,7 +1491,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ListTile(
               leading: const Icon(Icons.storefront_outlined, color: Color(0xFF0284C7)),
               title: const Text('LanaTienda Muebles y Comercios', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: const Text('\$17,500.00 línea disponible'),
+              subtitle: Text('${_formatMxMoney(_dvDispTienda)} línea disponible'),
               onTap: () {
                 Navigator.pop(context);
                 _showLanaTiendaView();
@@ -1388,7 +1500,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ListTile(
               leading: const Icon(Icons.card_giftcard_outlined, color: Color(0xFFEAB308)),
               title: const Text('Lanapuntos y Recompensas', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: const Text('16,125 pts (\$300.00 MXN)'),
+              subtitle: Text('$_dvLanapuntos pts (${_formatMxMoney(_dvLanapuntos / 100.0)} MXN)'),
               onTap: () {
                 Navigator.pop(context);
                 _showLanapuntosModal();
@@ -1400,7 +1512,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               subtitle: const Text('86 folios digitales • Cancelar/Bloquear vale'),
               onTap: () {
                 Navigator.pop(context);
-                showValerasYCancelacionSheet(context, _coreApi, 1004);
+                showValerasYCancelacionSheet(context, _coreApi, _noDist);
               },
             ),
             ListTile(
@@ -1418,7 +1530,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               subtitle: const Text('Seguimiento de órdenes y guías'),
               onTap: () {
                 Navigator.pop(context);
-                showMisVentasTiendaSheet(context, _coreApi, 1004);
+                showMisVentasTiendaSheet(context, _coreApi, _noDist);
               },
             ),
             ListTile(
@@ -1454,7 +1566,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               title: const Text('Cerrar Sesión', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13)),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sesión cerrada correctamente.')));
+                if (widget.onLogout != null) {
+                  widget.onLogout!();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sesión cerrada correctamente.')));
+                }
               },
             ),
           ],
@@ -1626,6 +1742,7 @@ class DashboardHomeView extends StatelessWidget {
   final int selectedFilterIndex;
   final Function(Map<String, dynamic>) onVerSeguimiento;
   final List<Map<String, dynamic>> clientes;
+  final Map<String, dynamic> distribuidora;
 
   const DashboardHomeView({
     super.key,
@@ -1637,11 +1754,23 @@ class DashboardHomeView extends StatelessWidget {
     required this.selectedFilterIndex,
     required this.onVerSeguimiento,
     required this.clientes,
+    this.distribuidora = const {},
   });
 
   @override
   Widget build(BuildContext context) {
     final List<String> filterPills = ['Mis Vales', 'LanaTienda', 'Cobranza', 'Lanapuntos'];
+    final int noDist = (distribuidora['noDist'] is num) ? (distribuidora['noDist'] as num).toInt() : 1004;
+    final String nombreCompleto = (distribuidora['nombre'] ?? distribuidora['nombreDistribuidor'] ?? 'Concepción Montelongo').toString();
+    final String primerNombre = _titleCaseFirstName(nombreCompleto);
+    final String sucursal = (distribuidora['sucursal'] ?? 'Saltillo').toString();
+    final String nivel = (distribuidora['nivel'] ?? 'PLATA').toString().toUpperCase();
+    final double limite = (distribuidora['creditoLimite'] is num) ? (distribuidora['creditoLimite'] as num).toDouble() : 55000.0;
+    final double disponible = (distribuidora['disponible'] is num) ? (distribuidora['disponible'] as num).toDouble() : 26843.10;
+    final double lineaTienda = (distribuidora['lineaLanaTienda'] is num) ? (distribuidora['lineaLanaTienda'] as num).toDouble() : 17500.0;
+    final double dispTienda = (distribuidora['disponibleLanaTienda'] is num) ? (distribuidora['disponibleLanaTienda'] as num).toDouble() : lineaTienda;
+    final double pctLibre = limite > 0 ? (disponible / limite).clamp(0.0, 1.0) : 0.0;
+    final double pctTienda = lineaTienda > 0 ? (dispTienda / lineaTienda).clamp(0.0, 1.0) : 1.0;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -1682,12 +1811,12 @@ class DashboardHomeView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
-                        children: const [
-                          Icon(Icons.workspace_premium, color: Color(0xFFEAB308), size: 14),
-                          SizedBox(width: 4),
+                        children: [
+                          const Icon(Icons.workspace_premium, color: Color(0xFFEAB308), size: 14),
+                          const SizedBox(width: 4),
                           Text(
-                            'PLATA 10%',
-                            style: TextStyle(
+                            nivel,
+                            style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
                               color: Color(0xFF162A60),
@@ -1715,9 +1844,9 @@ class DashboardHomeView extends StatelessWidget {
                         border: Border.all(color: Colors.white, width: 2),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
-                        'CM',
-                        style: TextStyle(
+                      child: Text(
+                        _computeInitials(nombreCompleto),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF162A60),
@@ -1730,10 +1859,10 @@ class DashboardHomeView extends StatelessWidget {
             ),
             const SizedBox(height: 18),
 
-            // Greeting: "¡Hola, Concepción!" & "Que tengas un excelente día"
-            const Text(
-              '¡Hola, Concepción!',
-              style: TextStyle(
+            // Greeting dinámico con la Distribuidora autenticada
+            Text(
+              '¡Hola, $primerNombre!',
+              style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
                 color: Color(0xFF162A60),
@@ -1741,9 +1870,9 @@ class DashboardHomeView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            const Text(
-              'Distribuidora DV 1004 • Sucursal Saltillo',
-              style: TextStyle(
+            Text(
+              'Distribuidora DV $noDist • Sucursal $sucursal',
+              style: const TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
                 color: Color(0xFF718096),
@@ -1806,10 +1935,10 @@ class DashboardHomeView extends StatelessWidget {
                   _buildCarouselNavyCard(
                     dateTag: 'LÍNEA DE CRÉDITO',
                     title: 'Línea ValeLana',
-                    amount: '\$26,843.10',
-                    subtitle: 'Disponible de \$55,000 autorizados',
-                    progressValue: 26843.10 / 55000.0,
-                    progressLabel: '48.8% libre',
+                    amount: _formatMxMoney(disponible),
+                    subtitle: 'Disponible de ${_formatMxMoney(limite)} autorizados',
+                    progressValue: pctLibre,
+                    progressLabel: '${(pctLibre * 100).toStringAsFixed(1)}% libre',
                     isPrimary: true,
                     onTap: onEmitirVale,
                   ),
@@ -1819,10 +1948,10 @@ class DashboardHomeView extends StatelessWidget {
                   _buildCarouselNavyCard(
                     dateTag: 'COMERCIOS AFILIADOS',
                     title: 'LanaTienda Muebles',
-                    amount: '\$17,500.00',
-                    subtitle: 'Línea 100% disponible para compras',
-                    progressValue: 1.0,
-                    progressLabel: '100% libre',
+                    amount: _formatMxMoney(dispTienda),
+                    subtitle: 'Línea de ${_formatMxMoney(lineaTienda)} para compras',
+                    progressValue: pctTienda,
+                    progressLabel: '${(pctTienda * 100).toStringAsFixed(0)}% libre',
                     isPrimary: false,
                     onTap: () => onFilterSelected(1),
                   ),
@@ -1858,9 +1987,9 @@ class DashboardHomeView extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: onVerClientes,
-                  child: const Text(
-                    'Ver todos (14) >',
-                    style: TextStyle(
+                  child: Text(
+                    'Ver todos (${clientes.length}) >',
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF162A60),
@@ -2120,11 +2249,25 @@ class DashboardHomeView extends StatelessWidget {
 // ==========================================
 class RelacionCobranzaCoreView extends StatelessWidget {
   final List<Map<String, dynamic>> vales;
+  final Map<String, dynamic> distribuidora;
 
-  const RelacionCobranzaCoreView({super.key, required this.vales});
+  const RelacionCobranzaCoreView({
+    super.key,
+    required this.vales,
+    this.distribuidora = const {},
+  });
 
   @override
   Widget build(BuildContext context) {
+    final int noDist = (distribuidora['noDist'] is num) ? (distribuidora['noDist'] as num).toInt() : 1004;
+    final String nombre = (distribuidora['nombre'] ?? distribuidora['nombreDistribuidor'] ?? 'CONCEPCIÓN MONTELONGO').toString().toUpperCase();
+    final String sucursal = (distribuidora['sucursal'] ?? 'SALTILLO').toString().toUpperCase();
+    final String nivel = (distribuidora['nivel'] ?? 'PLATA').toString().toUpperCase();
+    final int pts = (distribuidora['lanapuntos'] is num) ? (distribuidora['lanapuntos'] as num).toInt() : 16125;
+    final double limite = (distribuidora['creditoLimite'] is num) ? (distribuidora['creditoLimite'] as num).toDouble() : 55000.0;
+    final double disponible = (distribuidora['disponible'] is num) ? (distribuidora['disponible'] as num).toDouble() : 26843.10;
+    final double lineaTienda = (distribuidora['lineaLanaTienda'] is num) ? (distribuidora['lineaLanaTienda'] as num).toDouble() : 17500.0;
+    final double dispTienda = (distribuidora['disponibleLanaTienda'] is num) ? (distribuidora['disponibleLanaTienda'] as num).toDouble() : lineaTienda;
     // Totales calculados según la lógica del Core
     double totalSaldoCorriente = 0;
     double totalSaldoVencido = 0;
@@ -2205,10 +2348,10 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                       const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('SUCURSAL OPERATIVA', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
-                          Text('SALTILLO', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
-                          Text('Región Sureste • Coahuila', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
+                        children: [
+                          const Text('SUCURSAL OPERATIVA', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
+                          Text(sucursal, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                          const Text('Financiera LanAhora', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
                         ],
                       ),
                     ],
@@ -2264,7 +2407,7 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: const Color(0xFFBFDBFE)),
                             ),
-                            child: const Text('DV #1004', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF1D4ED8))),
+                            child: Text('DV #$noDist', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF1D4ED8))),
                           ),
                           const SizedBox(width: 6),
                           Container(
@@ -2273,23 +2416,23 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                               color: const Color(0xFFF1F5F9),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text('NIVEL PLATA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF334155))),
+                            child: Text('NIVEL $nivel', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFF334155))),
                           ),
                         ],
                       ),
                       Row(
-                        children: const [
-                          Icon(Icons.stars, color: Color(0xFFEAB308), size: 16),
-                          SizedBox(width: 4),
-                          Text('16,125.00 pts', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                        children: [
+                          const Icon(Icons.stars, color: Color(0xFFEAB308), size: 16),
+                          const SizedBox(width: 4),
+                          Text('$pts pts', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
                         ],
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text('CONCEPCIÓN MONTELONGO', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
+                  Text(nombre, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF162A60))),
                   const SizedBox(height: 2),
-                  const Text('CALLE VICTORIA 421 ZONA CENTRO, SALTILLO, COAHUILA', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
+                  Text('SUCURSAL $sucursal • FINANCIERA LANAHORA', style: const TextStyle(fontSize: 10, color: Color(0xFF718096))),
                 ],
               ),
             ),
@@ -2308,11 +2451,11 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('VALE LANA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
-                        SizedBox(height: 2),
-                        Text('\$55,000.00', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('\$26,843.10 disp.', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                      children: [
+                        const Text('VALE LANA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
+                        const SizedBox(height: 2),
+                        Text(_formatMxMoney(limite), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        Text('${_formatMxMoney(disponible)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
                       ],
                     ),
                   ),
@@ -2328,11 +2471,11 @@ class RelacionCobranzaCoreView extends StatelessWidget {
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('LANATIENDA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
-                        SizedBox(height: 2),
-                        Text('\$17,500.00', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('\$17,500.00 disp.', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                      children: [
+                        const Text('LANATIENDA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF718096))),
+                        const SizedBox(height: 2),
+                        Text(_formatMxMoney(lineaTienda), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        Text('${_formatMxMoney(dispTienda)} disp.', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
                       ],
                     ),
                   ),

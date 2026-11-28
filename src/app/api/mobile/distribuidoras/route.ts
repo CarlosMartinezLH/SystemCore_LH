@@ -54,9 +54,61 @@ export async function GET(req: NextRequest) {
     : Number(searchParams.get('noDist') || auth.user?.noDist || '1002');
   const data = await hydrateCoreSyncFromDb(getServerSyncData());
 
-  const dv = data.distribuidores.find((d) => d.noDist === noDist) || data.distribuidores[0];
+  // Priorizar consulta directa a PostgreSQL (1,500+ distribuidores y 2,000+ créditos reales)
+  const dbDv = prisma
+    ? await prisma.distribuidor.findUnique({ where: { noDist } }).catch(() => null)
+    : null;
+  const dbCreditosDv = prisma
+    ? await prisma.credito
+        .findMany({
+          where: { noDist },
+          orderBy: { createdAt: 'desc' },
+          take: 80,
+        })
+        .catch(() => [])
+    : [];
+
+  const dv = dbDv
+    ? {
+        noDist: dbDv.noDist,
+        nombreDistribuidor: dbDv.nombreDistribuidor,
+        sucursal: dbDv.sucursal,
+        zona: dbDv.zona,
+        subzona: dbDv.subzona,
+        coordinador: dbDv.coordinador,
+        estatus: dbDv.estatus,
+        nivel: dbDv.nivel,
+        personaId: dbDv.personaId,
+        curp: dbDv.curp,
+        telefono: dbDv.telefono,
+        creditoLimite: dbDv.creditoLimite,
+        saldoActual: dbDv.saldoActual,
+        disponible: dbDv.disponible,
+        lineaLanaTienda: dbDv.lineaLanaTienda,
+        disponibleLanaTienda: dbDv.disponibleLanaTienda,
+        lineaPersonal: dbDv.lineaPersonal,
+        disponiblePersonal: dbDv.disponiblePersonal,
+        lanapuntos: dbDv.lanapuntos,
+      }
+    : data.distribuidores.find((d) => d.noDist === noDist) || data.distribuidores[0];
+
   const clientes = data.personas.filter((p) => !p.isDistribuidor);
-  const creditosDv = data.creditos.filter((c) => c.noDist === dv?.noDist);
+  const creditosDv =
+    dbCreditosDv.length > 0
+      ? dbCreditosDv.map((c) => ({
+          creditoId: c.creditoId,
+          noVale: c.noVale,
+          noDist: c.noDist,
+          distribuidorNombre: c.distribuidorNombre,
+          clienteNombre: c.clienteNombre,
+          monto: c.monto,
+          saldo: c.saldo,
+          estatus: c.estatus,
+          fechaOtorgamiento: c.fechaOtorgamiento,
+          quincenasPlazo: c.quincenasPlazo,
+          sucursal: c.sucursal,
+        }))
+      : data.creditos.filter((c) => c.noDist === dv?.noDist);
 
   if (resource === 'calendario') {
     return NextResponse.json({ success: true, cortes: CALENDARIO_CORTES_2026 });
