@@ -620,7 +620,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                       setEmail(e.target.value);
                       setErrorMessage(null);
                     }}
-                    placeholder="carlos_martinez@lanahora.com"
+                    placeholder="usuario@lanahora.com"
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0065b0] focus:ring-2 focus:ring-[#0065b0]/20 text-xs font-medium transition"
                   />
                 </div>
@@ -745,7 +745,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                   Hemos enviado un código de 6 dígitos a:
                 </p>
                 <div className="text-xs font-bold font-mono text-blue-700">
-                  {challengeUser?.maskedEmail || 'c***@lanahora.com'}
+                  {challengeUser?.maskedEmail || 'tu***@lanahora.com'}
                 </div>
               </div>
 
