@@ -10,6 +10,7 @@
 
 services:
   web:
+    image: ${WEB_IMAGE:-ghcr.io/carlosmartinezlh/systemcore_lh:latest}
     build:
       context: .
       dockerfile: Dockerfile
