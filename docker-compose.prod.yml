@@ -1,0 +1,81 @@
+# ==============================================================================
+# Stack de Producción / Piloto en AWS EC2 (Next.js 16 + Caddy HTTPS + PostgreSQL 16)
+# ==============================================================================
+# Uso con RDS externo (recomendado):
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Uso todo-en-uno en 1 sola instancia EC2 (incluyendo PostgreSQL 16 local en Docker):
+#   docker compose -f docker-compose.prod.yml --profile local-db up -d --build
+# ==============================================================================
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lanahora-web
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    expose:
+      - "3000"
+    networks:
+      - lanahora-prod
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: lanahora-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      TLS_EMAIL: ${TLS_EMAIL:-soporte@lanahora.com.mx}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - lanahora-prod
+
+  core-db:
+    image: postgres:16-alpine
+    container_name: lanahora-core-db
+    profiles:
+      - local-db
+    restart: unless-stopped
+    user: "70:70"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${CORE_DB_NAME:-lanahora_core}
+      POSTGRES_USER: ${CORE_DB_USER:-lanahora}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD:?Define CORE_DB_PASSWORD en .env.production}
+    volumes:
+      - core_postgres_data:/var/lib/postgresql/data
+    networks:
+      - lanahora-prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CORE_DB_USER:-lanahora} -d ${CORE_DB_NAME:-lanahora_core}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  caddy_data:
+  caddy_config:
+  core_postgres_data:
+
+networks:
+  lanahora-prod:
+    driver: bridge

@@ -30,18 +30,19 @@ model Sucursal {
 }
 
 model UsuarioInstitucional {
-  id          String   @id
-  nombre      String
-  email       String   @unique
-  puesto      String?
-  rol         String
-  sucursal    String
-  alcance     String   @default("BRANCH")
-  telefono    String?
-  estatus     String   @default("ACTIVO")
-  metadata    Json?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id
+  nombre       String
+  email        String   @unique
+  passwordHash String?
+  puesto       String?
+  rol          String
+  sucursal     String
+  alcance      String   @default("BRANCH")
+  telefono     String?
+  estatus      String   @default("ACTIVO")
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 // === PADRÓN CENTRAL CORE ===
@@ -90,6 +91,8 @@ model Distribuidor {
   disponiblePersonal   Float    @default(10000)
   tieneLanaApp         Boolean  @default(true)
   lanapuntos           Int      @default(0)
+  passwordHash         String?
+  email                String?
   payload              Json?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt

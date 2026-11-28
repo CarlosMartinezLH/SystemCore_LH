@@ -12,10 +12,10 @@ import { INITIAL_VALES_DIGITALES, INITIAL_VALERAS } from '@/lib/data/financialDa
 import { INITIAL_PEDIDOS } from '@/lib/data/tiendaData';
 
 const CONTACTO_OFICIAL = {
-  empresa: 'LanAhora S.A.P.I. de C.V. SOFOM E.N.R.',
-  telefonoAtencion: '844 410 2200',
-  whatsappSoporte: '528441002200',
-  correoSoporte: 'soporte@lanahora.com',
+  empresa: 'Financiera LanAhora (Solu Regio S.A. de C.V., SOFOM E.N.R.)',
+  telefonoAtencion: '844 601 1797',
+  whatsappSoporte: '528446011797',
+  correoSoporte: 'soporte@lanahora.com.mx',
   sitioWeb: 'https://lanahora.com',
   horario: 'Lunes a Viernes 9:00–19:00 · Sábados 9:00–14:00',
 };
@@ -48,7 +48,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
 
-  const noDist = Number(searchParams.get('noDist') || '1002');
+  const isDvSession = auth.user?.realm_access?.roles?.includes('DISTRIBUIDORA') && Boolean(auth.user?.noDist);
+  const noDist = isDvSession
+    ? Number(auth.user!.noDist)
+    : Number(searchParams.get('noDist') || auth.user?.noDist || '1002');
   const data = await hydrateCoreSyncFromDb(getServerSyncData());
 
   const dv = data.distribuidores.find((d) => d.noDist === noDist) || data.distribuidores[0];

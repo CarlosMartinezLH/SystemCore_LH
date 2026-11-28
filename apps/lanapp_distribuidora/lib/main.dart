@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'services/core_api_service.dart';
 import 'screens/lanapp_parity_sheets.dart';
+import 'screens/lanapp_login_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,8 +13,19 @@ void main() {
   runApp(const LanApp());
 }
 
-class LanApp extends StatelessWidget {
-  const LanApp({super.key});
+class LanApp extends StatefulWidget {
+  const LanApp({super.key, this.initialAuthenticated = false});
+
+  final bool initialAuthenticated;
+
+  @override
+  State<LanApp> createState() => _LanAppState();
+}
+
+class _LanAppState extends State<LanApp> {
+  final CoreApiService _api = CoreApiService();
+  late bool _authenticated = widget.initialAuthenticated;
+  Map<String, dynamic> _distribuidora = const {};
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +43,34 @@ class LanApp extends StatelessWidget {
         ),
         fontFamily: 'sans-serif',
       ),
-      home: const MainNavigationShell(),
+      home: _authenticated
+          ? MainNavigationShell(api: _api, distribuidora: _distribuidora)
+          : LanAppLoginScreen(
+              api: _api,
+              onAuthenticated: (dv, token) {
+                _api.authToken = token;
+                setState(() {
+                  _distribuidora = dv;
+                  _authenticated = true;
+                });
+              },
+              onDemoBypass: () {
+                setState(() => _authenticated = true);
+              },
+            ),
     );
   }
 }
 
 class MainNavigationShell extends StatefulWidget {
-  const MainNavigationShell({super.key});
+  const MainNavigationShell({
+    super.key,
+    this.api,
+    this.distribuidora = const {},
+  });
+
+  final CoreApiService? api;
+  final Map<String, dynamic> distribuidora;
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -45,7 +78,7 @@ class MainNavigationShell extends StatefulWidget {
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final CoreApiService _coreApi = CoreApiService();
+  late final CoreApiService _coreApi = widget.api ?? CoreApiService();
   int _currentIndex = 0;
   int _selectedFilterPill = 0; // 0: Mis Vales, 1: LanaTienda, 2: Cobranza (Relación), 3: Lanapuntos
 

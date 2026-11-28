@@ -12,6 +12,7 @@ export interface DecodedToken {
   sucursal?: string;
   scope?: 'ALL' | 'BRANCH';
   puesto?: string;
+  noDist?: number;
   mfaMethod?: string;
   device?: string;
   iat?: number;

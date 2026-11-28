@@ -3,6 +3,8 @@ import { INSTITUTIONAL_USERS, UserSession, UserRole, SecurityAuditRecord } from 
 import { verifyTOTP } from '@/lib/auth/totpService';
 import { generateCriticalOtp, verifyCriticalOtp, maskEmail } from '@/lib/auth/criticalOtpStore';
 import { signSessionToken } from '@/lib/auth/serverAuth';
+import { verifyPassword } from '@/lib/auth/passwordHash';
+import { withPrismaSafe } from '@/lib/db/prisma';
 import { checkAntiSpam } from '@/lib/security/antiSpam';
 
 const KEYCLOAK_URL = process.env.KEYCLOAK_URL || 'http://localhost:8080';
@@ -145,7 +147,98 @@ export async function POST(req: Request) {
     }
 
     // -------------------------------------------------------------
-    // STEP 1: VALIDATE CREDENTIALS & CLOUDFLARE TURNSTILE
+    // FLUJO MÓVIL DISTRIBUIDORA (LanApp: acceso con #Distribuidora)
+    // -------------------------------------------------------------
+    const rawIdStr = String(identifier || '').trim();
+    const isNumericDistLogin = /^\d{1,8}$/.test(rawIdStr);
+    if (step === 'credentials' && isNumericDistLogin) {
+      if (!password) {
+        return NextResponse.json({ error: 'Ingresa tu contraseña de Distribuidora.' }, { status: 400 });
+      }
+      const distNum = Number(rawIdStr);
+      const dbDv = await withPrismaSafe(
+        (db) =>
+          db.distribuidor.findUnique({
+            where: { noDist: distNum },
+          }),
+        null
+      );
+
+      if (!dbDv) {
+        return NextResponse.json(
+          { error: `No se encontró la Distribuidora #${distNum}. Verifica tu número.` },
+          { status: 401 }
+        );
+      }
+
+      if (dbDv.estatus === 'CANCELADO') {
+        return NextResponse.json(
+          { error: 'Tu cuenta de distribuidora se encuentra inactiva. Contacta a tu coordinador.' },
+          { status: 403 }
+        );
+      }
+
+      const validDbHash = verifyPassword(String(password), dbDv.passwordHash);
+      const allowPilotBootstrap =
+        !dbDv.passwordHash &&
+        String(password) === (process.env.LANAPP_PILOT_DEFAULT_PASS || 'lanahora2026');
+
+      if (!validDbHash && !allowPilotBootstrap) {
+        const attempts = (currentAttempt?.count || 0) + 1;
+        const willLock = attempts >= 5;
+        failedAttemptsMap.set(lockKey, {
+          count: attempts,
+          lockedUntil: willLock ? now + 15 * 60 * 1000 : 0,
+          lastAttempt: now,
+        });
+        return NextResponse.json(
+          {
+            error: dbDv.passwordHash
+              ? 'Contraseña incorrecta. Si la olvidaste usa "Olvidé mi contraseña".'
+              : 'Cuenta aún no activada. Usa "Activar mi cuenta" o tu clave temporal de piloto.',
+            failedAttempts: attempts,
+            locked: willLock,
+          },
+          { status: 401 }
+        );
+      }
+
+      failedAttemptsMap.delete(lockKey);
+      const token = signSessionToken({
+        sub: `dv-${dbDv.noDist}`,
+        noDist: dbDv.noDist,
+        name: dbDv.nombreDistribuidor,
+        email: dbDv.email || `dv${dbDv.noDist}@lanahora.com`,
+        realm_access: { roles: ['DISTRIBUIDORA'] },
+        sucursal: dbDv.sucursal,
+        scope: 'BRANCH',
+        puesto: `Distribuidora ${dbDv.nivel}`,
+        mfaMethod: 'LANAPP_PASSWORD',
+        device: deviceFingerprint,
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + 14 * 24 * 60 * 60,
+      });
+
+      return NextResponse.json({
+        success: true,
+        token,
+        distribuidora: {
+          noDist: dbDv.noDist,
+          nombre: dbDv.nombreDistribuidor,
+          sucursal: dbDv.sucursal,
+          nivel: dbDv.nivel,
+          estatus: dbDv.estatus,
+          creditoLimite: dbDv.creditoLimite,
+          saldoActual: dbDv.saldoActual,
+          disponible: dbDv.disponible,
+          lanapuntos: dbDv.lanapuntos,
+        },
+        message: `Bienvenida, ${dbDv.nombreDistribuidor}`,
+      });
+    }
+
+    // -------------------------------------------------------------
+    // STEP 1: VALIDATE CREDENTIALS & CLOUDFLARE TURNSTILE (WEB STAFF)
     // -------------------------------------------------------------
     if (step === 'credentials') {
       if (!identifier || !password) {
@@ -182,10 +275,38 @@ export async function POST(req: Request) {
         );
       }
 
-      // 1.2 Validar credenciales
-      const isPasswordValid = targetUser && targetUser.password && targetUser.password === password;
+      // 1.2 Buscar también en PostgreSQL (UsuarioInstitucional) para validar contraseñas persistidas
+      const dbStaff = await withPrismaSafe(
+        (db) => db.usuarioInstitucional.findUnique({ where: { email: cleanIdentifier } }),
+        null
+      );
 
-      if (!targetUser || !isPasswordValid) {
+      let resolvedUser: UserSession | undefined = targetUser;
+      if (!resolvedUser && dbStaff && dbStaff.estatus === 'ACTIVO') {
+        const initials = dbStaff.nombre
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || '')
+          .join('');
+        resolvedUser = {
+          id: dbStaff.id,
+          name: dbStaff.nombre,
+          email: dbStaff.email,
+          username: dbStaff.email.split('@')[0],
+          role: (dbStaff.rol as UserRole) || 'COORDINADOR',
+          roleLabel: dbStaff.puesto || dbStaff.rol,
+          branch: dbStaff.sucursal,
+          branchScope: dbStaff.alcance === 'ALL' ? 'ALL' : 'BRANCH',
+          avatarInitials: initials || 'LH',
+        };
+      }
+
+      const isDbPasswordValid = dbStaff?.passwordHash ? verifyPassword(String(password), dbStaff.passwordHash) : false;
+      const isBootstrapPasswordValid = Boolean(!dbStaff?.passwordHash && targetUser && targetUser.password === password);
+      const isPasswordValid = Boolean(resolvedUser && (isDbPasswordValid || isBootstrapPasswordValid));
+
+      if (!resolvedUser || !isPasswordValid) {
         // Registrar intento fallido
         const attempts = (currentAttempt?.count || 0) + 1;
         const willLock = attempts >= 5;
@@ -227,9 +348,9 @@ export async function POST(req: Request) {
       // 1.3 Si el equipo ya fue verificado y está dentro del periodo de 14 días:
       if (isTrustedDevice) {
         failedAttemptsMap.delete(lockKey);
-        const token = createSignedToken(targetUser, deviceFingerprint, 'TRUSTED_DEVICE');
+        const token = createSignedToken(resolvedUser, deviceFingerprint, 'TRUSTED_DEVICE');
         const session: UserSession & { token: string } = {
-          ...targetUser,
+          ...resolvedUser,
           token,
           mfaMethod: 'TRUSTED_DEVICE',
           lastLoginAt: new Date().toISOString(),
@@ -239,6 +360,7 @@ export async function POST(req: Request) {
         };
         return NextResponse.json({
           success: true,
+          token,
           session,
           trustedDeviceGranted: true,
           message: 'Equipo de confianza reconocido. Sesión de 14 días activa.',
@@ -248,9 +370,9 @@ export async function POST(req: Request) {
       // 1.4 Generar código de seguridad de 6 dígitos enviado al correo (One-Time PIN)
       failedAttemptsMap.delete(lockKey);
       const otpRes = await generateCriticalOtp(
-        targetUser.email,
+        resolvedUser.email,
         'LOGIN',
-        `Inicio de sesión en SystemCore LanAhora desde ${deviceFingerprint}`
+        `Inicio de sesión en Financiera LanAhora desde ${deviceFingerprint}`
       );
 
       return NextResponse.json({
@@ -258,13 +380,13 @@ export async function POST(req: Request) {
         requires2FA: true,
         mfaMethod: 'EMAIL_OTP',
         challengeUser: {
-          id: targetUser.id,
-          name: targetUser.name,
-          email: targetUser.email,
+          id: resolvedUser.id,
+          name: resolvedUser.name,
+          email: resolvedUser.email,
           maskedEmail: otpRes.emailMasked,
-          branch: targetUser.branch,
-          roleLabel: targetUser.roleLabel,
-          avatarInitials: targetUser.avatarInitials,
+          branch: resolvedUser.branch,
+          roleLabel: resolvedUser.roleLabel,
+          avatarInitials: resolvedUser.avatarInitials,
         },
         expiresInSeconds: otpRes.expiresInSeconds,
         message: `Código de seguridad enviado a ${otpRes.emailMasked}`,
@@ -274,8 +396,28 @@ export async function POST(req: Request) {
     // -------------------------------------------------------------
     // STEP 2: VERIFICAR CÓDIGO DE 6 DÍGITOS AL CORREO (EMAIL OTP)
     // -------------------------------------------------------------
-    if (step === '2fa_totp' || step === '2fa_email') {
-      const user = targetUser || INSTITUTIONAL_USERS.find((u) => u.id === userId) || INSTITUTIONAL_USERS[0];
+    if (step === '2fa_totp' || step === '2fa_email' || step === 'verify_otp') {
+      let user = targetUser || INSTITUTIONAL_USERS.find((u) => u.id === userId);
+      if (!user && userId) {
+        const dbU = await withPrismaSafe(
+          (db) => db.usuarioInstitucional.findUnique({ where: { id: String(userId) } }),
+          null
+        );
+        if (dbU) {
+          user = {
+            id: dbU.id,
+            name: dbU.nombre,
+            email: dbU.email,
+            username: dbU.email.split('@')[0],
+            role: (dbU.rol as UserRole) || 'COORDINADOR',
+            roleLabel: dbU.puesto || dbU.rol,
+            branch: dbU.sucursal,
+            branchScope: dbU.alcance === 'ALL' ? 'ALL' : 'BRANCH',
+            avatarInitials: dbU.nombre.slice(0, 2).toUpperCase(),
+          };
+        }
+      }
+      if (!user) user = INSTITUTIONAL_USERS[0];
 
       if (!totpCode || totpCode.trim().length !== 6) {
         return NextResponse.json({ error: 'Ingresa los 6 dígitos del código de seguridad' }, { status: 400 });

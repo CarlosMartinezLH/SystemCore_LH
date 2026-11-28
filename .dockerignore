@@ -1,0 +1,22 @@
+# Build context exclusions for fast AWS Docker builds
+node_modules
+.next
+out
+.git
+.gitignore
+apps
+docs
+scripts
+keycloak
+*.xlsx
+*.xls
+*.bak
+*.dump
+*.sql
+*.log
+*.md
+.env
+.env.local
+.env.*.local
+*-DESKTOP-*
+*.tsbuildinfo

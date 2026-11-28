@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateCriticalOtp, verifyCriticalOtp } from '@/lib/auth/criticalOtpStore';
+import { hashPassword } from '@/lib/auth/passwordHash';
+import { withPrismaSafe } from '@/lib/db/prisma';
 import { checkAntiSpam } from '@/lib/security/antiSpam';
 
 /**
- * Restablecimiento Seguro de Contraseña (Reemplaza Usuario/restablece basado solo en DOB)
+ * Restablecimiento Seguro de Contraseña (Persistencia real en PostgreSQL + scrypt hash).
+ * Soporta tanto personal interno (@lanahora.com) como Distribuidoras (#noDist).
  */
 export async function POST(req: NextRequest) {
   try {
@@ -19,7 +22,18 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanId = String(identifier).trim().toLowerCase();
-    const targetEmail = cleanId.includes('@') ? cleanId : `dv${cleanId}@lanahora.com`;
+    const isNumericDist = /^\d+$/.test(cleanId);
+    const distNum = isNumericDist ? Number(cleanId) : null;
+
+    let targetEmail = cleanId.includes('@') ? cleanId : `dv${cleanId}@lanahora.com`;
+    if (distNum) {
+      const dbDv = await withPrismaSafe(
+        (db) => db.distribuidor.findUnique({ where: { noDist: distNum }, select: { email: true } }),
+        null
+      );
+      if (dbDv?.email) targetEmail = dbDv.email.toLowerCase();
+    }
+
     const action = `RESTABLECER_CONTRASENA_${cleanId}`;
 
     if (step === 'request_otp') {
@@ -47,8 +61,24 @@ export async function POST(req: NextRequest) {
       if (!check.success) {
         return NextResponse.json({ success: false, error: check.error || 'Código inválido o expirado' }, { status: 401 });
       }
+
+      const passwordHash = hashPassword(String(newPassword));
+      const persisted = await withPrismaSafe(async (db) => {
+        if (distNum) {
+          const dv = await db.distribuidor.findUnique({ where: { noDist: distNum } });
+          if (!dv) return false;
+          await db.distribuidor.update({ where: { noDist: distNum }, data: { passwordHash } });
+          return true;
+        }
+        const usr = await db.usuarioInstitucional.findUnique({ where: { email: cleanId } });
+        if (!usr) return false;
+        await db.usuarioInstitucional.update({ where: { email: cleanId }, data: { passwordHash } });
+        return true;
+      }, false);
+
       return NextResponse.json({
         success: true,
+        persistedInDb: Boolean(persisted),
         message: 'Contraseña actualizada correctamente con políticas de seguridad vigentes.',
       });
     }
