@@ -30,9 +30,16 @@ function downloadTxt(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
+const RESUMEN_CONTABLE_OLA1 = [
+  { sucursal: 'SALTILLO', colocacionMes: 2840000, cobranzaAplicada: 2415000, bonificaciones: 342100, interesesCobrados: 412850, ivaTrasladado: 66056, seguroCobrado: 28400 },
+  { sucursal: 'TORREÓN', colocacionMes: 2190000, cobranzaAplicada: 1894000, bonificaciones: 268400, interesesCobrados: 318400, ivaTrasladado: 50944, seguroCobrado: 21900 },
+  { sucursal: 'GÓMEZ PALACIO', colocacionMes: 1865000, cobranzaAplicada: 1610000, bonificaciones: 224800, interesesCobrados: 274900, ivaTrasladado: 43984, seguroCobrado: 19200 },
+  { sucursal: 'MONCLOVA', colocacionMes: 1320000, cobranzaAplicada: 1148000, bonificaciones: 158200, interesesCobrados: 192100, ivaTrasladado: 30736, seguroCobrado: 13400 },
+];
+
 export function ContabilidadAvanzadaView() {
-  const [subTab, setSubTab] = useState<'polizas' | 'devengamientos' | 'contpaq'>('polizas');
-  const [fechaContpaq, setFechaContpaq] = useState('2026-11-23');
+  const [subTab, setSubTab] = useState<'devengamientos' | 'resumen'>('devengamientos');
+  const [fechaCorte, setFechaCorte] = useState('2026-11-30');
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (m: string) => {
@@ -44,27 +51,30 @@ export function ContabilidadAvanzadaView() {
     const ws = XLSX.utils.json_to_sheet(DEVENGAMIENTOS_SUCURSAL);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Devengamientos');
-    XLSX.writeFile(wb, `Devengamientos_Sucursal_${fechaContpaq}.xlsx`);
+    XLSX.writeFile(wb, `Reportes_Contables_Devengamientos_${fechaCorte}.xlsx`);
+    notify(`Reporte de devengamientos exportado (${fechaCorte}).`);
   };
 
-  const handleExportContpaq = (tipo: 'COBRANZA' | 'CANJES') => {
-    const content = [
-      `P  ${fechaContpaq.replace(/-/g, '')}  ${tipo === 'COBRANZA' ? '1' : '2'}  101  INTEGRACION CONTPAQ ${tipo} DIARIA LANAHORA`,
-      `M  102-01-001  ${tipo === 'COBRANZA' ? '248500.00  0.00' : '0.00  164000.00'}  REF-${fechaContpaq}`,
-      `M  105-01-001  ${tipo === 'COBRANZA' ? '0.00  248500.00' : '164000.00  0.00'}  CARTERA-${tipo}`,
-    ].join('\r\n');
-    downloadTxt(`CONTPAQ_${tipo}_${fechaContpaq}.txt`, content);
-    notify(`Archivo de Integración Contpaq (${tipo}) generado para ${fechaContpaq}.`);
+  const handleExportResumenContable = () => {
+    const ws = XLSX.utils.json_to_sheet(RESUMEN_CONTABLE_OLA1);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ResumenContable');
+    XLSX.writeFile(wb, `Reporte_Contable_Ingresos_Bonificaciones_${fechaCorte}.xlsx`);
+    notify(`Resumen contable exportado a Excel (${fechaCorte}).`);
   };
+
+  const totalDev = DEVENGAMIENTOS_SUCURSAL.reduce((s, r) => s + r.totalDevengado, 0);
+  const totalInt = DEVENGAMIENTOS_SUCURSAL.reduce((s, r) => s + r.interesDevengado, 0);
+  const totalIva = DEVENGAMIENTOS_SUCURSAL.reduce((s, r) => s + r.ivaDevengado, 0);
+  const totalSeg = DEVENGAMIENTOS_SUCURSAL.reduce((s, r) => s + r.seguroDevengado, 0);
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
       <div className="bg-white border-b border-slate-200 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="inline-flex p-1 bg-slate-200/70 rounded-xl border border-slate-300/60 text-xs font-bold">
           {[
-            { id: 'polizas', label: 'Pólizas, Balanza y Conciliación' },
-            { id: 'devengamientos', label: 'Devengamientos por Sucursal y Desembolso' },
-            { id: 'contpaq', label: 'Integración Contpaq Diaria' },
+            { id: 'devengamientos', label: 'Devengamientos por Sucursal' },
+            { id: 'resumen', label: 'Resumen Ingresos, IVA y Bonificaciones' },
           ].map((t) => (
             <button
               key={t.id}
@@ -78,6 +88,18 @@ export function ContabilidadAvanzadaView() {
             </button>
           ))}
         </div>
+
+        <div className="flex items-center gap-2 text-[11px]">
+          <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300/60 text-[#7a4602] font-bold">
+            Ola 1 (A5): Solo Reportes Contables · Sin generación de pólizas
+          </span>
+          <input
+            type="date"
+            value={fechaCorte}
+            onChange={(e) => setFechaCorte(e.target.value)}
+            className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg font-mono font-bold text-slate-700"
+          />
+        </div>
       </div>
 
       {toast && (
@@ -87,18 +109,16 @@ export function ContabilidadAvanzadaView() {
         </div>
       )}
 
-      {subTab === 'polizas' && <ContabilidadView />}
-
       {subTab === 'devengamientos' && (
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-200">
                 <Receipt className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[10px] font-extrabold uppercase text-slate-400">repDevengamientosXSucursal & PorDesembolsos</p>
-                <h2 className="text-base font-black text-slate-900">Devengamiento de Intereses, IVA y Seguros</h2>
+                <p className="text-[10px] font-extrabold uppercase text-slate-400">Reportes Contables · Corte {fechaCorte}</p>
+                <h2 className="text-base font-black text-slate-900">Devengamiento de Intereses, IVA y Seguros por Sucursal</h2>
               </div>
             </div>
             <button
@@ -108,6 +128,20 @@ export function ContabilidadAvanzadaView() {
             >
               <FileSpreadsheet className="w-3.5 h-3.5" /> Exportar Excel
             </button>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { label: 'Interés Devengado', value: formatMoney(totalInt), color: 'text-blue-700' },
+              { label: 'IVA Trasladado (16%)', value: formatMoney(totalIva), color: 'text-slate-900' },
+              { label: 'Seguros Devengados', value: formatMoney(totalSeg), color: 'text-emerald-700' },
+              { label: 'Total Devengado', value: formatMoney(totalDev), color: 'text-blue-700' },
+            ].map((k) => (
+              <div key={k.label} className="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+                <p className="text-[10px] font-bold uppercase text-slate-400">{k.label}</p>
+                <p className={`text-lg font-black font-mono mt-1 ${k.color}`}>{k.value}</p>
+              </div>
+            ))}
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -139,46 +173,49 @@ export function ContabilidadAvanzadaView() {
         </div>
       )}
 
-      {subTab === 'contpaq' && (
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-          <div className="max-w-2xl bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 space-y-4 text-xs">
+      {subTab === 'resumen' && (
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400">IntegracionContable.aspx</p>
-              <h2 className="text-base font-black text-slate-900">Exportación Diaria de Pólizas para Contpaq i</h2>
+              <p className="text-[10px] font-extrabold uppercase text-slate-400">Consolidado Contable Mensual · {fechaCorte}</p>
+              <h2 className="text-base font-black text-slate-900">Ingresos, Colocación, Cobranza y Bonificaciones por Sucursal</h2>
             </div>
-            <div>
-              <label className="text-[10px] font-bold uppercase text-slate-500">Fecha de Operación Contable</label>
-              <input
-                type="date"
-                value={fechaContpaq}
-                onChange={(e) => setFechaContpaq(e.target.value)}
-                className="block mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => handleExportContpaq('COBRANZA')}
-                className="p-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-left space-y-1 cursor-pointer"
-              >
-                <div className="flex items-center justify-between font-black text-blue-800">
-                  <span>Póliza Cobranza Diaria</span>
-                  <Download className="w-4 h-4" />
-                </div>
-                <p className="text-[11px] text-slate-600">Genera archivo delimitado para importación directa en Contpaq (Ingresos y Bonificaciones).</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExportContpaq('CANJES')}
-                className="p-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left space-y-1 cursor-pointer"
-              >
-                <div className="flex items-center justify-between font-black text-emerald-800">
-                  <span>Póliza Canjes y Desembolsos</span>
-                  <Download className="w-4 h-4" />
-                </div>
-                <p className="text-[11px] text-slate-600">Genera póliza diaria de colocación de vales, intereses por devengar y egresos STP.</p>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleExportResumenContable}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" /> Exportar Excel Contabilidad
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-slate-100/95 text-[10px] font-extrabold uppercase text-slate-600">
+                <tr>
+                  <th className="px-4 py-2.5 text-left">Sucursal</th>
+                  <th className="px-4 py-2.5 text-right">Colocación Mes</th>
+                  <th className="px-4 py-2.5 text-right">Cobranza Aplicada</th>
+                  <th className="px-4 py-2.5 text-right">Bonificaciones</th>
+                  <th className="px-4 py-2.5 text-right">Interés Cobrado</th>
+                  <th className="px-4 py-2.5 text-right">IVA 16%</th>
+                  <th className="px-4 py-2.5 text-right">Seguro</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {RESUMEN_CONTABLE_OLA1.map((r) => (
+                  <tr key={r.sucursal} className="hover:bg-slate-50">
+                    <td className="px-4 py-2.5 font-bold text-slate-900">{r.sucursal}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{formatMoney(r.colocacionMes)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-700">{formatMoney(r.cobranzaAplicada)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono text-amber-700">{formatMoney(r.bonificaciones)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{formatMoney(r.interesesCobrados)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{formatMoney(r.ivaTrasladado)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{formatMoney(r.seguroCobrado)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

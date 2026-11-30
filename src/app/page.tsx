@@ -412,8 +412,29 @@ function SystemCoreApp() {
               <FormatosOficialesView />
             ) : activeModule === 'contabilidad' ? (
               <ContabilidadAvanzadaView />
-            ) : activeModule === 'pld' ? (
-              <PldCumplimientoExtView />
+            ) : activeModule === 'pld' || activeModule === 'rh' ? (
+              <div className="flex-1 flex items-center justify-center p-6">
+                <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3 shadow-xs">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-[#7a4602] bg-amber-50 border border-amber-300/60 inline-block px-2.5 py-1 rounded-full">
+                    Alcance Ola 1 · Decisión de Dirección (A5)
+                  </p>
+                  <h2 className="text-base font-black text-blue-700">
+                    {activeModule === 'rh'
+                      ? 'Nómina y Capital Humano operan en BUK (Fuera de Ola 1)'
+                      : 'PLD Completo programado para Etapa 2'}
+                  </h2>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Para cumplir la salida a producción de Ola 1 con vistas limpias por rol, este módulo permanece deshabilitado en el menú operativo actual.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModule('core_dashboard')}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Volver a Inicio
+                  </button>
+                </div>
+              </div>
             ) : activeModule === 'vale_digital' ? (
               <ValeDigitalCanjeView key="canje" initialTab="canje" />
             ) : activeModule === 'simulador' ? (
@@ -460,8 +481,6 @@ function SystemCoreApp() {
               <SucursalesView currentUser={currentUser} />
             ) : activeModule === 'distribuidores' ? (
               <DistribuidoresView currentUser={currentUser} />
-            ) : activeModule === 'rh' ? (
-              <RHView currentUser={currentUser} />
             ) : activeModule === 'dispersion' ? (
               <DispersionView currentUser={currentUser} />
             ) : activeModule === 'integraciones' ? (

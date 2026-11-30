@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { UserSession } from '@/types/auth';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { UserSession, UserRole, isModuleAllowedForRole } from '@/types/auth';
 import {
   LayoutDashboard,
   Users,
@@ -126,19 +126,27 @@ interface DropdownGroup {
   items: DropdownItem[];
 }
 
+const ROLE_PREVIEW_LABELS: { role: UserRole; label: string }[] = [
+  { role: 'ADMINISTRADOR', label: 'Administrador (Todo Ola 1)' },
+  { role: 'MESA_CREDITO', label: 'Mesa de Crédito' },
+  { role: 'GERENTE_SUCURSAL', label: 'Gerente de Sucursal' },
+  { role: 'COORDINADOR_NEGOCIOS', label: 'Coordinador de Negocios' },
+  { role: 'COORDINADOR_COMERCIAL', label: 'Coordinador Comercial' },
+  { role: 'ASESOR_CAMPO', label: 'Asesor en Campo' },
+];
+
 const DROPDOWN_GROUPS: DropdownGroup[] = [
   {
     id: 'personas_dvs',
     label: 'Personas & DVs',
     icon: Users,
-    activeModules: ['personas', 'cambio_datos', 'distribuidores', 'valeras', 'comunicaciones'],
+    activeModules: ['personas', 'cambio_datos', 'distribuidores', 'valeras'],
     widthClass: 'w-60',
     items: [
       { label: 'Padrón de Personas', mod: 'personas', icon: Users },
       { label: 'Bandeja Cambio de Datos', mod: 'cambio_datos', icon: UserCog },
       { label: 'Padrón de Distribuidores', mod: 'distribuidores', icon: Award },
       { label: 'Inventario de Valeras', mod: 'valeras', icon: Ticket },
-      { label: 'SMS, Masivos y Encuestas', mod: 'comunicaciones', icon: MessageSquare },
     ],
   },
   {
@@ -161,7 +169,7 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
       { label: 'Simulador de Crédito', mod: 'simulador', icon: Calculator },
       { label: 'Cartera por Crédito Individual', mod: 'creditos_individuales', icon: FileText },
       { label: 'Solicitudes Digitales', mod: 'solicitudes_digitales', icon: Smartphone },
-      { label: 'Bandeja de Dispersiones (4 Etapas)', mod: 'bandeja_dispersiones', icon: Send },
+      { label: 'Bandeja de Dispersiones STP', mod: 'bandeja_dispersiones', icon: Send },
       { label: 'Mesa de Crédito y Dictamen', mod: 'mesa_credito', icon: ClipboardCheck },
       { label: 'Bandeja de Buró de Crédito', mod: 'buro_credito', icon: FileCheck2 },
       { label: 'Matriz de Pagos', mod: 'matriz_pagos', icon: Layers },
@@ -175,9 +183,9 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
     widthClass: 'w-56',
     items: [
       { label: 'Global Cartera', mod: 'cartera', subTab: 'global', icon: BarChart3 },
-      { label: 'Totales De Cartera', mod: 'cartera', subTab: 'totales', icon: PieChart },
-      { label: 'Global Cartera Legal', mod: 'cartera', subTab: 'legal', icon: ShieldAlert },
-      { label: 'Todas las Notas de Contrato', mod: 'notas_contrato', icon: BookOpen },
+      { label: 'Totales de Cartera', mod: 'cartera', subTab: 'totales', icon: PieChart },
+      { label: 'Cartera Legal', mod: 'cartera', subTab: 'legal', icon: ShieldAlert },
+      { label: 'Notas de Contrato', mod: 'notas_contrato', icon: BookOpen },
       { label: 'Bitácora de Gestoría', mod: 'gestoria', icon: Headphones },
       { label: 'Metas de Colocación', mod: 'metas_colocacion', icon: Target },
     ],
@@ -198,30 +206,19 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
   },
   {
     id: 'reportes',
-    label: 'Reportes',
+    label: 'Reportes & Finanzas',
     icon: FileSpreadsheet,
-    activeModules: ['reportes', 'formatos_oficiales'],
+    activeModules: ['reportes', 'formatos_oficiales', 'contabilidad', 'lanatienda'],
     widthClass: 'w-64',
     items: [
-      { label: 'Colocación Por Distribuidor', mod: 'reportes', subTab: 'colocacion', icon: BarChart3 },
-      { label: 'Reportes de Cobranza (11)', mod: 'reportes', subTab: 'cobranza', icon: Wallet },
+      { label: 'Colocación por Distribuidor', mod: 'reportes', subTab: 'colocacion', icon: BarChart3 },
+      { label: 'Reportes de Cobranza', mod: 'reportes', subTab: 'cobranza', icon: Wallet },
       { label: 'Canjes, Cancelaciones y Monedero', mod: 'reportes', subTab: 'canjes', icon: Ticket },
       { label: 'Bonos Coordinadores y Promotores', mod: 'reportes', subTab: 'bonos', icon: Award },
       { label: 'Reservas, Vencidos y Aseguradora', mod: 'reportes', subTab: 'riesgo', icon: ShieldAlert },
-      { label: 'Centro de Impresión y Formatos', mod: 'formatos_oficiales', icon: Printer },
-    ],
-  },
-  {
-    id: 'finanzas',
-    label: 'Finanzas & Tienda',
-    icon: Receipt,
-    activeModules: ['contabilidad', 'pld', 'rh', 'lanatienda'],
-    widthClass: 'w-64',
-    items: [
-      { label: 'Contabilidad, Devengamientos y Contpaq', mod: 'contabilidad', icon: Receipt },
-      { label: 'Buzón PLD y Reporte CNBV', mod: 'pld', icon: Scale },
-      { label: 'LanaTienda Admin y CMS', mod: 'lanatienda', icon: ShoppingBag },
-      { label: 'Capital Humano (RH)', mod: 'rh', icon: Briefcase },
+      { label: 'Reportes Contables (Sin Pólizas)', mod: 'contabilidad', icon: Receipt },
+      { label: 'LanaTienda Admin', mod: 'lanatienda', icon: ShoppingBag },
+      { label: 'Formatos Oficiales', mod: 'formatos_oficiales', icon: Printer },
     ],
   },
   {
@@ -229,35 +226,28 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
     label: 'Sistema',
     icon: Settings,
     activeModules: [
-      'catalogos_maestros',
       'sucursales',
       'usuarios',
       'coordinadores',
-      'catalogos',
       'reglas',
       'parametros_sistema',
       'utilerias_admin',
-      'notificaciones',
-      'integraciones',
       'configuracion',
       'soporte',
       'lanapp',
       'asesores',
     ],
-    widthClass: 'w-64',
+    widthClass: 'w-60',
     items: [
-      { label: 'Catálogos Maestros (13 Tabs)', mod: 'catalogos_maestros', icon: FolderKanban },
       { label: 'Sucursales', mod: 'sucursales', icon: Building2 },
       { label: 'Usuarios y Matriz RBAC', mod: 'usuarios', icon: Users },
       { label: 'Coordinadores y Accesos', mod: 'coordinadores', icon: UserCheck },
       { label: 'Reglas de Negocio', mod: 'reglas', icon: SlidersHorizontal },
-      { label: 'Parámetros, Códigos y Auditoría', mod: 'parametros_sistema', icon: KeyRound },
-      { label: 'Utilerías, Buró .txt y Tickets', mod: 'utilerias_admin', icon: Wrench },
-      { label: 'Notificaciones Push y ADB', mod: 'notificaciones', icon: Bell },
-      { label: 'Integraciones ESB', mod: 'integraciones', icon: Link2 },
+      { label: 'Parámetros y Auditoría', mod: 'parametros_sistema', icon: KeyRound },
+      { label: 'Utilerías y Buró .txt', mod: 'utilerias_admin', icon: Wrench },
       { label: 'Configuración Institucional', mod: 'configuracion', icon: Settings },
       { label: 'Soporte y Mesa de Ayuda', mod: 'soporte', icon: Headphones },
-      { label: 'Simulador LanApp (DV)', mod: 'lanapp', icon: Smartphone },
+      { label: 'Vista LanApp (DV)', mod: 'lanapp', icon: Smartphone },
       { label: 'App Asesores en Campo', mod: 'asesores', icon: Smartphone },
     ],
   },
@@ -274,12 +264,25 @@ export default function Header({
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDevEnv, setIsDevEnv] = useState(false);
+  const [previewRole, setPreviewRole] = useState<UserRole | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hostname.startsWith('dev.')) {
       setIsDevEnv(true);
     }
   }, []);
+
+  const effectiveRole: UserRole =
+    currentUser.role === 'ADMINISTRADOR' && previewRole ? previewRole : currentUser.role;
+
+  const visibleGroups = useMemo(() => {
+    return DROPDOWN_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => isModuleAllowedForRole(effectiveRole, item.mod)),
+    })).filter((group) => group.items.length > 0);
+  }, [effectiveRole]);
+
+  const canSeeCrm = isModuleAllowedForRole(effectiveRole, 'crm');
 
   const navContainerRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -345,24 +348,26 @@ export default function Header({
             <span>Inicio</span>
           </button>
 
-          {/* CRM */}
-          <button
-            type="button"
-            onClick={() => handleSelectModule('crm')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 font-bold transition active:scale-95 cursor-pointer ${
-              activeModule === 'crm'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <FolderKanban
-              className={`w-3.5 h-3.5 ${activeModule === 'crm' ? 'text-white' : 'text-slate-500'}`}
-            />
-            <span>CRM</span>
-          </button>
+          {/* CRM (solo roles con acceso a Originación) */}
+          {canSeeCrm && (
+            <button
+              type="button"
+              onClick={() => handleSelectModule('crm')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 font-bold transition active:scale-95 cursor-pointer ${
+                activeModule === 'crm'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <FolderKanban
+                className={`w-3.5 h-3.5 ${activeModule === 'crm' ? 'text-white' : 'text-slate-500'}`}
+              />
+              <span>Originación</span>
+            </button>
+          )}
 
-          {/* Domain Dropdowns */}
-          {DROPDOWN_GROUPS.map((group) => {
+          {/* Domain Dropdowns filtrados estrictamente por Rol (MP12) */}
+          {visibleGroups.map((group) => {
             const Icon = group.icon;
             const isActive = group.activeModules.includes(activeModule);
             const isOpen = openDropdownId === group.id;
@@ -392,7 +397,7 @@ export default function Header({
                 {isOpen && (
                   <div
                     className={`absolute ${
-                      group.id === 'sistema' || group.id === 'finanzas' ? 'right-0' : 'left-0'
+                      group.id === 'sistema' || group.id === 'reportes' ? 'right-0' : 'left-0'
                     } mt-1 ${
                       group.widthClass || 'w-60'
                     } bg-white text-slate-800 border border-slate-200/90 rounded-xl shadow-lg p-1.5 z-50 animate-in fade-in-50 zoom-in-95 duration-100 max-h-[75vh] overflow-y-auto`}
@@ -429,8 +434,22 @@ export default function Header({
           })}
         </nav>
 
-        {/* Right Controls: User Profile & Mobile Toggle */}
+        {/* Right Controls: Role Preview Badge, User Profile & Mobile Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          {previewRole && (
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewRole(null);
+                handleSelectModule('core_dashboard');
+              }}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-400 text-[#7a4602] text-[10px] font-black cursor-pointer hover:bg-amber-100 transition"
+              title="Clic para volver a vista completa de Administrador"
+            >
+              <span>Vista: {ROLE_PREVIEW_LABELS.find((r) => r.role === previewRole)?.label}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
           {/* User Profile Avatar Pill */}
           <div className="relative" ref={userDropdownRef}>
             <button
@@ -475,6 +494,29 @@ export default function Header({
                     </span>
                   </div>
                 </div>
+
+                {currentUser.role === 'ADMINISTRADOR' && (
+                  <div className="py-1.5 border-t border-slate-100 px-2">
+                    <label className="block px-1 text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+                      Vista limpia por Rol (Preview)
+                    </label>
+                    <select
+                      value={effectiveRole}
+                      onChange={(e) => {
+                        const next = e.target.value as UserRole;
+                        setPreviewRole(next === 'ADMINISTRADOR' ? null : next);
+                        handleSelectModule('core_dashboard');
+                      }}
+                      className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-600"
+                    >
+                      {ROLE_PREVIEW_LABELS.map((r) => (
+                        <option key={r.role} value={r.role}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div className="py-1.5 border-t border-slate-100">
                   <div className="px-3 py-1 text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-between">
@@ -550,20 +592,22 @@ export default function Header({
               <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Inicio</span>
             </button>
-            <button
-              onClick={() => handleSelectModule('crm')}
-              className={`p-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-                activeModule === 'crm'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-700'
-              }`}
-            >
-              <FolderKanban className="w-4 h-4 shrink-0" />
-              <span>CRM</span>
-            </button>
+            {canSeeCrm && (
+              <button
+                onClick={() => handleSelectModule('crm')}
+                className={`p-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+                  activeModule === 'crm'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white border border-slate-200 text-slate-700'
+                }`}
+              >
+                <FolderKanban className="w-4 h-4 shrink-0" />
+                <span>Originación</span>
+              </button>
+            )}
           </div>
 
-          {DROPDOWN_GROUPS.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.id} className="pt-2 border-t border-slate-200">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block px-1 mb-1.5">
                 {group.label}

@@ -52,22 +52,77 @@ export interface SecurityAuditRecord {
 }
 
 export const ALL_SYSTEM_MODULES: { id: string; name: string; category: string; description: string }[] = [
-  { id: 'core_dashboard', name: 'Buscador Core & Monitor Timeline', category: 'Operaciones & Cartera', description: 'Monitor en vivo Ballast y búsqueda de cartera' },
-  { id: 'crm', name: 'CRM & Tubería de Originación', category: 'Operaciones & Cartera', description: 'Prospectos, cotizaciones y conversión' },
-  { id: 'mesa_credito', name: 'Mesa de Crédito & Riesgos', category: 'Operaciones & Cartera', description: 'Dictamen de solicitudes, Buró BC Score y análisis de riesgo' },
-  { id: 'dispersion', name: 'Bancos & SPEI STP', category: 'Operaciones & Cartera', description: 'Recepción automática, cascada a crédito y dispersión STP' },
-  { id: 'lanatienda', name: 'LanaTienda Vales', category: 'Operaciones & Cartera', description: 'Compras en línea y financiamiento departamental' },
-  { id: 'distribuidores', name: 'Padrón Distribuidoras (DV)', category: 'Cobranza & Distribución', description: 'Líneas de crédito, categorías y comisiones' },
-  { id: 'personas', name: 'Personas & Clientes KYC', category: 'Cobranza & Distribución', description: 'Expedientes, RENAPO, SAT 69-B y buró' },
-  { id: 'gestoria', name: 'Gestoría & Notas de Cobranza', category: 'Cobranza & Distribución', description: 'Gestión domiciliaria, promesas de pago y bitácora de gestores' },
-  { id: 'reportes', name: 'Reportes & Colocación por DV', category: 'Reportes & Contabilidad', description: 'Colocación quincenal por DV, vintage de morosidad y metas' },
-  { id: 'contabilidad', name: 'Contabilidad & Pólizas Core', category: 'Reportes & Contabilidad', description: 'Pólizas automáticas de egresos e ingresos, balanza y asientos' },
-  { id: 'reglas', name: 'Reglas del Negocio & Políticas', category: 'Gobernanza & Cumplimiento', description: '51 reglas auditadas, comisiones 30-15 y amortizaciones' },
-  { id: 'pld', name: 'Buzón PLD & Prevención de Fraude', category: 'Gobernanza & Cumplimiento', description: 'Reporte anónimo de operaciones sospechosas y cumplimiento UIF' },
-  { id: 'notificaciones', name: 'Alertas & Notificaciones Móviles', category: 'Gobernanza & Cumplimiento', description: 'Alertas push y recordatorios masivos' },
-  { id: 'rh', name: 'Capital Humano (Buk RH)', category: 'Administración Interna & RH', description: 'Colaboradores, GPS, vacaciones, nómina y OKRs' },
-  { id: 'configuracion', name: 'Configuración & Sucursales', category: 'Administración Interna & RH', description: 'Usuarios, permisos, sucursales y roles' },
+  { id: 'core_dashboard', name: 'Inicio & Monitor Operativo', category: 'Operaciones & Cartera', description: 'KPIs ejecutivos, buscador rápido y actividad en vivo' },
+  { id: 'crm', name: 'Originación & CRM (10 Pasos)', category: 'Operaciones & Cartera', description: 'Prospectos, OCR INE, Buró, NOM-151 y alta automática' },
+  { id: 'mesa_credito', name: 'Mesa de Crédito & Dictamen', category: 'Operaciones & Cartera', description: 'Dictamen de solicitudes, Buró BC Score y motivos de rechazo' },
+  { id: 'dispersion', name: 'Tesorería, Bancos & STP', category: 'Operaciones & Cartera', description: 'Dispersión STP SPEI, caja y conciliación bancaria' },
+  { id: 'lanatienda', name: 'LanaTienda Admin', category: 'Operaciones & Cartera', description: 'Catálogo, pedidos y financiamiento a 16 quincenas' },
+  { id: 'distribuidores', name: 'Padrón Distribuidoras (DV)', category: 'Cobranza & Distribución', description: 'Líneas de crédito, valeras, niveles y bonificaciones' },
+  { id: 'personas', name: 'Personas & Clientes KYC', category: 'Cobranza & Distribución', description: 'Expedientes, CURP RENAPO, INE y buró interno' },
+  { id: 'gestoria', name: 'Cartera & Gestoría', category: 'Cobranza & Distribución', description: 'Cartera vigente/vencida/legal, notas y cobranza' },
+  { id: 'reportes', name: 'Reportes Operativos', category: 'Reportes & Finanzas', description: 'Colocación, cobranza, canjes, bonos y riesgo' },
+  { id: 'contabilidad', name: 'Reportes Contables (Ola 1)', category: 'Reportes & Finanzas', description: 'Devengamientos y reportes financieros exportables (sin pólizas)' },
+  { id: 'reglas', name: 'Reglas de Negocio', category: 'Gobernanza & Sistema', description: 'Escalas de bonificación, plazos y parámetros operativos' },
+  { id: 'configuracion', name: 'Sistema, Sucursales & Usuarios', category: 'Gobernanza & Sistema', description: 'Usuarios, roles RBAC, sucursales y utilerías' },
 ];
+
+/**
+ * Matriz estricta de visibilidad por Rol — Criterio MP12 + Decisiones Dirección Ola 1 (A5)
+ * - RH/Nómina fuera de Ola 1 (se queda en BUK)
+ * - PLD completo diferido a Etapa 2
+ * - Contabilidad: solo reportes exportables (sin generador de pólizas)
+ */
+export const ROLE_ALLOWED_NAV_MODULES: Record<UserRole, string[]> = {
+  ADMINISTRADOR: [
+    'core_dashboard', 'crm',
+    'personas', 'cambio_datos', 'distribuidores', 'valeras',
+    'vale_digital', 'simulador', 'creditos_individuales', 'solicitudes_digitales', 'bandeja_dispersiones', 'mesa_credito', 'buro_credito', 'matriz_pagos',
+    'cartera', 'notas_contrato', 'gestoria', 'metas_colocacion',
+    'dispersion', 'bancos_caja', 'bancos_movimientos', 'corte_caja', 'conciliacion_bancos',
+    'reportes', 'formatos_oficiales', 'contabilidad', 'lanatienda',
+    'sucursales', 'usuarios', 'coordinadores', 'reglas', 'parametros_sistema', 'utilerias_admin', 'configuracion', 'soporte', 'lanapp', 'asesores',
+  ],
+  MESA_CREDITO: [
+    'core_dashboard', 'crm',
+    'personas', 'cambio_datos', 'distribuidores',
+    'mesa_credito', 'buro_credito', 'solicitudes_digitales', 'creditos_individuales', 'simulador',
+    'reportes', 'reglas', 'soporte',
+  ],
+  GERENTE_SUCURSAL: [
+    'core_dashboard', 'crm',
+    'personas', 'cambio_datos', 'distribuidores', 'valeras',
+    'vale_digital', 'simulador', 'creditos_individuales', 'mesa_credito',
+    'cartera', 'notas_contrato', 'gestoria', 'metas_colocacion',
+    'bancos_caja', 'corte_caja',
+    'reportes', 'formatos_oficiales', 'lanatienda', 'soporte', 'lanapp',
+  ],
+  COORDINADOR_NEGOCIOS: [
+    'core_dashboard',
+    'personas', 'distribuidores', 'valeras',
+    'vale_digital', 'simulador', 'creditos_individuales',
+    'cartera', 'notas_contrato', 'gestoria', 'metas_colocacion',
+    'reportes', 'lanatienda', 'soporte', 'lanapp',
+  ],
+  COORDINADOR_COMERCIAL: [
+    'core_dashboard', 'crm',
+    'personas', 'distribuidores',
+    'simulador', 'metas_colocacion',
+    'reportes', 'soporte', 'asesores',
+  ],
+  ASESOR_CAMPO: [
+    'core_dashboard', 'crm',
+    'personas', 'simulador',
+    'soporte', 'asesores',
+  ],
+};
+
+export const OLA1_DISABLED_MODULES = new Set<string>(['rh', 'pld']);
+
+export function isModuleAllowedForRole(role: UserRole, mod: string): boolean {
+  if (OLA1_DISABLED_MODULES.has(mod)) return false;
+  const list = ROLE_ALLOWED_NAV_MODULES[role] || ROLE_ALLOWED_NAV_MODULES.ASESOR_CAMPO;
+  return list.includes(mod);
+}
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<
   UserRole,
@@ -86,9 +141,6 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
       'reportes',
       'contabilidad',
       'reglas',
-      'pld',
-      'notificaciones',
-      'rh',
       'configuracion',
     ],
     permissions: {
@@ -96,12 +148,12 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
       canDisperseSPEI: true,
       canEditRules: true,
       canManageUsers: true,
-      canViewPayroll: true,
+      canViewPayroll: false,
       canExportData: true,
     },
   },
   MESA_CREDITO: {
-    allowedModules: ['core_dashboard', 'crm', 'mesa_credito', 'distribuidores', 'personas', 'reportes', 'reglas', 'pld'],
+    allowedModules: ['core_dashboard', 'crm', 'mesa_credito', 'distribuidores', 'personas', 'reportes', 'reglas'],
     permissions: {
       canApproveLoans: true,
       canDisperseSPEI: false,
@@ -121,8 +173,6 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
       'gestoria',
       'reportes',
       'lanatienda',
-      'rh',
-      'pld',
     ],
     permissions: {
       canApproveLoans: false,
@@ -134,7 +184,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     },
   },
   COORDINADOR_COMERCIAL: {
-    allowedModules: ['core_dashboard', 'crm', 'distribuidores', 'personas', 'reportes', 'pld'],
+    allowedModules: ['core_dashboard', 'crm', 'distribuidores', 'personas', 'reportes'],
     permissions: {
       canApproveLoans: false,
       canDisperseSPEI: false,
@@ -145,7 +195,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     },
   },
   COORDINADOR_NEGOCIOS: {
-    allowedModules: ['core_dashboard', 'crm', 'distribuidores', 'personas', 'gestoria', 'reportes', 'pld'],
+    allowedModules: ['core_dashboard', 'distribuidores', 'personas', 'gestoria', 'reportes', 'lanatienda'],
     permissions: {
       canApproveLoans: false,
       canDisperseSPEI: false,
@@ -156,7 +206,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     },
   },
   ASESOR_CAMPO: {
-    allowedModules: ['core_dashboard', 'crm', 'distribuidores', 'personas', 'pld'],
+    allowedModules: ['core_dashboard', 'crm', 'personas'],
     permissions: {
       canApproveLoans: false,
       canDisperseSPEI: false,
