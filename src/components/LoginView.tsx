@@ -52,6 +52,13 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   const [totpCountdown, setTotpCountdown] = useState(600); // 10 minutos
   const [isResending, setIsResending] = useState(false);
   const [isTrustedDeviceCached, setIsTrustedDeviceCached] = useState(false);
+  const [isDevEnv, setIsDevEnv] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname.startsWith('dev.')) {
+      setIsDevEnv(true);
+    }
+  }, []);
 
   // Status & Security States
   const [isLoading, setIsLoading] = useState(false);
@@ -530,6 +537,12 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
             <div className="w-24 bg-[#fec62c]" />
             <div className="w-10 bg-[#43af37]" />
           </div>
+
+          {isDevEnv && (
+            <div className="bg-[#fec62c] text-[#7a4602] text-[10px] font-black uppercase tracking-widest text-center py-1 px-3 border-b border-[#7a4602]/20">
+              Ambiente de Desarrollo (Privado) · Rama develop
+            </div>
+          )}
 
           <div className="p-7 sm:p-8 space-y-6">
           {/* Top Logo & Title (respetando Área de Reserva p. 05 y reducción mín. ≥100px p. 07) */}

@@ -17,6 +17,7 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - 'docker-compose.prod.yml'
+      - 'Caddyfile'
       - '.github/workflows/build-web-image.yml'
 
 permissions:
@@ -29,6 +30,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Determine environment tag
+        id: meta
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "tags=ghcr.io/carlosmartinezlh/systemcore_lh:prod,ghcr.io/carlosmartinezlh/systemcore_lh:latest,ghcr.io/carlosmartinezlh/systemcore_lh:prod-${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=ghcr.io/carlosmartinezlh/systemcore_lh:dev,ghcr.io/carlosmartinezlh/systemcore_lh:dev-${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -46,8 +56,6 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: |
-            ghcr.io/carlosmartinezlh/systemcore_lh:latest
-            ghcr.io/carlosmartinezlh/systemcore_lh:${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -1,20 +1,17 @@
 # ==============================================================================
-# Stack de Producción / Piloto en AWS EC2 (Next.js 16 + Caddy HTTPS + PostgreSQL 16)
-# ==============================================================================
-# Uso con RDS externo (recomendado):
-#   docker compose -f docker-compose.prod.yml up -d --build
-#
-# Uso todo-en-uno en 1 sola instancia EC2 (incluyendo PostgreSQL 16 local en Docker):
-#   docker compose -f docker-compose.prod.yml --profile local-db up -d --build
+# Stack Dual en AWS EC2: PRODUCCIÓN (main) + DESARROLLO PRIVADO (develop)
+# + Caddy HTTPS automático + PostgreSQL 16 con 2 bases aisladas
+#   - PROD: https://app.3-139-23-113.sslip.io (BD: lanahora_core)
+#   - DEV:  https://dev.3-139-23-113.sslip.io (BD: lanahora_core_dev, Basic Auth)
 # ==============================================================================
 
 services:
-  web:
-    image: ${WEB_IMAGE:-ghcr.io/carlosmartinezlh/systemcore_lh:latest}
+  web-prod:
+    image: ${PROD_WEB_IMAGE:-ghcr.io/carlosmartinezlh/systemcore_lh:prod}
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: lanahora-web
+    container_name: lanahora-web-prod
     restart: unless-stopped
     env_file:
       - .env.production
@@ -22,6 +19,25 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_APP_ENV: production
+    expose:
+      - "3000"
+    networks:
+      - lanahora-prod
+    security_opt:
+      - no-new-privileges:true
+
+  web-dev:
+    image: ${DEV_WEB_IMAGE:-ghcr.io/carlosmartinezlh/systemcore_lh:dev}
+    container_name: lanahora-web-dev
+    restart: unless-stopped
+    env_file:
+      - .env.development
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_APP_ENV: development
     expose:
       - "3000"
     networks:
@@ -37,15 +53,19 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    env_file:
+      - .env.caddy
     environment:
-      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      APP_DOMAIN: ${APP_DOMAIN:-app.3-139-23-113.sslip.io}
+      DEV_DOMAIN: ${DEV_DOMAIN:-dev.3-139-23-113.sslip.io}
       TLS_EMAIL: ${TLS_EMAIL:-soporte@lanahora.com.mx}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - web
+      - web-prod
+      - web-dev
     networks:
       - lanahora-prod
 

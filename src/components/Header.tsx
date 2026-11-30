@@ -273,6 +273,13 @@ export default function Header({
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDevEnv, setIsDevEnv] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname.startsWith('dev.')) {
+      setIsDevEnv(true);
+    }
+  }, []);
 
   const navContainerRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -298,6 +305,11 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-white border-t-[3px] border-t-[#0065b0] border-b border-[#7a4602]/15 shadow-xs select-none transition-all">
+      {isDevEnv && (
+        <div className="bg-[#fec62c] text-[#7a4602] text-[10px] font-black uppercase tracking-widest text-center py-0.5 px-3 border-b border-[#7a4602]/20">
+          Ambiente de Desarrollo (Privado) · Base de datos aislada (lanahora_core_dev)
+        </div>
+      )}
       <div className="w-full px-3 sm:px-4 lg:px-5 py-2 flex items-center justify-between gap-2">
         {/* Left: Brand Logo (respetando Área de Reserva p. 05) */}
         <div className="flex items-center gap-3 shrink-0">

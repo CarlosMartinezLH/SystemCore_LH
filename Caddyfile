@@ -2,16 +2,46 @@
 	email {$TLS_EMAIL:soporte@lanahora.com.mx}
 }
 
-{$APP_DOMAIN:localhost} {
+# ==============================================================================
+# PRODUCCIÓN (Rama main) — Acceso público HTTPS
+# ==============================================================================
+{$APP_DOMAIN:app.3-139-23-113.sslip.io} {
 	encode zstd gzip
 
-	reverse_proxy web:3000 {
+	reverse_proxy web-prod:3000 {
 		header_up X-Forwarded-Proto {scheme}
 		header_up X-Real-IP {remote_host}
 	}
 
 	header {
 		-Server
+		X-LanAhora-Env "production"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}
+
+# ==============================================================================
+# DESARROLLO / STAGING (Rama develop) — Acceso PRIVADO protegido con Basic Auth
+# ==============================================================================
+{$DEV_DOMAIN:dev.3-139-23-113.sslip.io} {
+	encode zstd gzip
+
+	basic_auth {
+		{$DEV_BASIC_USER:lanahora_dev} {$DEV_BASIC_PASS_HASH}
+	}
+
+	reverse_proxy web-dev:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+
+	header {
+		-Server
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		X-LanAhora-Env "development"
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
