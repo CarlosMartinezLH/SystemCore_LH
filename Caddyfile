@@ -24,14 +24,13 @@
 }
 
 # ==============================================================================
-# DESARROLLO / STAGING (Rama develop) — Acceso PRIVADO protegido con Basic Auth
+# DESARROLLO / STAGING (Rama develop) — Acceso exclusivo desde IP autorizada
 # ==============================================================================
 {$DEV_DOMAIN:dev.3-139-23-113.sslip.io} {
 	encode zstd gzip
 
-	basic_auth {
-		{$DEV_BASIC_USER:lanahora_dev} {$DEV_BASIC_PASS_HASH}
-	}
+	@blocked not remote_ip {$DEV_ALLOWED_IPS:187.190.224.240}
+	respond @blocked "Acceso restringido — Entorno privado de desarrollo LanAhora" 403
 
 	reverse_proxy web-dev:3000 {
 		header_up X-Forwarded-Proto {scheme}
