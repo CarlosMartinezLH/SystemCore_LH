@@ -26,6 +26,7 @@ import {
 import { useCoreSync } from '@/context/CoreSyncContext';
 import { formatMoney } from '@/lib/utils/formatters';
 import { buildSafeCsv } from '@/lib/utils/csv';
+import { MOTIVOS_RECHAZO_CATALOGO } from '@/types/crm';
 
 interface SolicitudCredito {
   id: string;
@@ -47,6 +48,7 @@ interface SolicitudCredito {
   sucursal: string;
   analistaAsignado?: string;
   montoAutorizado?: number;
+  motivoRechazo?: string;
   notasDictamen?: string;
 }
 
@@ -152,6 +154,29 @@ const INITIAL_SOLICITUDES: SolicitudCredito[] = [
     analistaAsignado: 'Mesa Riesgos Central',
     notasDictamen: 'Aprobado monto solicitado al 100%. Buró excelente.',
   },
+  {
+    id: 'sol-006',
+    folioVale: 'V-50465',
+    clienteNombre: 'CARLOS ARTURO SALAZAR MEDINA',
+    clienteCurp: 'SAMC840211HCLRR03',
+    clienteTelefono: '844 712 4098',
+    noDist: 1008,
+    distribuidorNombre: 'MARIA DEL CARMEN FLORES',
+    lineaDisponibleDV: 19400,
+    montoSolicitado: 7000,
+    plazos: 8,
+    tipoProducto: 'VALE_LANA',
+    scoreBuro: 495,
+    estatusBuro: 'RIESGOSO',
+    validacionReglas: 'RECHAZO_AUTOMATICO',
+    estatusDictamen: 'RECHAZADO',
+    montoAutorizado: 0,
+    fechaSolicitud: '09/11/2026 09:05',
+    sucursal: 'SALTILLO',
+    analistaAsignado: 'Mesa Riesgos Central',
+    motivoRechazo: 'INE_ILEGIBLE_O_VENCIDA',
+    notasDictamen: 'INE vencida en validación OCR Nubarium y score BC 495.',
+  },
 ];
 
 export default function MesaCreditoView() {
@@ -165,18 +190,30 @@ export default function MesaCreditoView() {
   const [selectedSolicitud, setSelectedSolicitud] = useState<SolicitudCredito | null>(null);
   const [dictamenDecision, setDictamenDecision] = useState<'APROBAR' | 'CONDICIONAR' | 'RECHAZAR'>('APROBAR');
   const [dictamenMonto, setDictamenMonto] = useState<number>(0);
+  const [dictamenMotivoRechazo, setDictamenMotivoRechazo] = useState<string>('');
   const [dictamenNotas, setDictamenNotas] = useState<string>('');
 
   const handleOpenDictamen = (sol: SolicitudCredito) => {
     setSelectedSolicitud(sol);
-    setDictamenDecision('APROBAR');
-    setDictamenMonto(sol.montoSolicitado);
-    setDictamenNotas('Cumple parámetros normativos de riesgo y política de crédito.');
+    setDictamenDecision(
+      sol.estatusDictamen === 'RECHAZADO'
+        ? 'RECHAZAR'
+        : sol.estatusDictamen === 'CONDICIONADO'
+        ? 'CONDICIONAR'
+        : 'APROBAR'
+    );
+    setDictamenMonto(sol.montoAutorizado ?? sol.montoSolicitado);
+    setDictamenMotivoRechazo(sol.motivoRechazo ?? '');
+    setDictamenNotas(sol.notasDictamen ?? 'Cumple parámetros normativos de riesgo y política de crédito.');
   };
 
   const handleGuardarDictamen = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSolicitud) return;
+    if (dictamenDecision === 'RECHAZAR' && !dictamenMotivoRechazo) {
+      alert('Política MP02: Debes seleccionar un motivo obligatorio del catálogo cerrado antes de rechazar.');
+      return;
+    }
 
     setSolicitudes((prev) =>
       prev.map((s) => {
@@ -190,6 +227,7 @@ export default function MesaCreditoView() {
                 ? 'CONDICIONADO'
                 : 'RECHAZADO',
             montoAutorizado: dictamenDecision === 'RECHAZAR' ? 0 : dictamenMonto,
+            motivoRechazo: dictamenDecision === 'RECHAZAR' ? dictamenMotivoRechazo : undefined,
             notasDictamen: dictamenNotas,
             analistaAsignado: 'Mesa de Crédito Central',
           };
@@ -241,6 +279,7 @@ export default function MesaCreditoView() {
       'Estatus Buró',
       'Validación Sistema',
       'Estatus Dictamen',
+      'Motivo Rechazo (Catálogo MP02)',
       'Monto Autorizado',
       'Sucursal',
     ];
@@ -256,7 +295,10 @@ export default function MesaCreditoView() {
       s.estatusBuro,
       s.validacionReglas,
       s.estatusDictamen,
-      s.montoAutorizado || s.montoSolicitado,
+      s.motivoRechazo
+        ? MOTIVOS_RECHAZO_CATALOGO.find((m) => m.code === s.motivoRechazo)?.label || s.motivoRechazo
+        : '',
+      s.montoAutorizado ?? (s.estatusDictamen === 'RECHAZADO' ? 0 : s.montoSolicitado),
       s.sucursal,
     ]);
     const csvContent = buildSafeCsv(headers, rows);
@@ -447,19 +489,29 @@ export default function MesaCreditoView() {
                     </span>
                   </td>
                   <td className="py-2.5 px-3.5 text-center">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        s.estatusDictamen === 'APROBADO'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : s.estatusDictamen === 'CONDICIONADO'
-                          ? 'bg-amber-100 text-amber-800'
-                          : s.estatusDictamen === 'RECHAZADO'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {s.estatusDictamen}
-                    </span>
+                    <div className="flex flex-col items-center gap-1">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          s.estatusDictamen === 'APROBADO'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : s.estatusDictamen === 'CONDICIONADO'
+                            ? 'bg-amber-100 text-amber-800'
+                            : s.estatusDictamen === 'RECHAZADO'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {s.estatusDictamen}
+                      </span>
+                      {s.estatusDictamen === 'RECHAZADO' && s.motivoRechazo && (
+                        <span
+                          className="text-[9px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded max-w-[180px] truncate"
+                          title={MOTIVOS_RECHAZO_CATALOGO.find((m) => m.code === s.motivoRechazo)?.label || s.motivoRechazo}
+                        >
+                          {MOTIVOS_RECHAZO_CATALOGO.find((m) => m.code === s.motivoRechazo)?.label || s.motivoRechazo}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-2.5 px-3.5 font-mono text-slate-500 text-[11px]">{s.fechaSolicitud}</td>
                 </tr>
@@ -587,6 +639,30 @@ export default function MesaCreditoView() {
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono font-bold"
                       required
                     />
+                  </div>
+                )}
+
+                {dictamenDecision === 'RECHAZAR' && (
+                  <div className="bg-rose-50/80 border border-rose-200 rounded-xl p-3 space-y-1.5">
+                    <label className="block font-bold text-rose-800">
+                      Motivo de Rechazo Obligatorio (Catálogo Cerrado MP02) *
+                    </label>
+                    <select
+                      value={dictamenMotivoRechazo}
+                      onChange={(e) => setDictamenMotivoRechazo(e.target.value)}
+                      required
+                      className="w-full px-3 py-2 bg-white border border-rose-300 rounded-xl font-bold text-slate-800 focus:ring-2 focus:ring-rose-500/30 focus:outline-none"
+                    >
+                      <option value="">-- Selecciona un motivo tipificado (obligatorio) --</option>
+                      {MOTIVOS_RECHAZO_CATALOGO.map((m) => (
+                        <option key={m.code} value={m.code}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[10px] text-rose-700 font-medium">
+                      Elimina rechazos sin motivo (48.9% histórico) y alimenta tableros de calidad INE/Buró.
+                    </p>
                   </div>
                 )}
 

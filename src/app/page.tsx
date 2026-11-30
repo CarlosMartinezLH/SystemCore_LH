@@ -37,6 +37,8 @@ import BancosTesoreriaView from '@/components/financial/BancosTesoreriaView';
 import ReportesFinancierosView, { ReporteSuiteCategory } from '@/components/financial/ReportesFinancierosView';
 import FormatosOficialesView from '@/components/financial/FormatosOficialesView';
 import { ContabilidadAvanzadaView, PldCumplimientoExtView } from '@/components/financial/ContabilidadPldExtView';
+import AseguradoraPrevenView from '@/components/financial/AseguradoraPrevenView';
+import FondeoInversionistasView from '@/components/financial/FondeoInversionistasView';
 import ComunicacionesEncuestasView from '@/components/financial/ComunicacionesEncuestasView';
 import SistemaCatalogosUtileriasView from '@/components/financial/SistemaCatalogosUtileriasView';
 import LanaTiendaExtView from '@/components/financial/LanaTiendaExtView';
@@ -412,6 +414,10 @@ function SystemCoreApp() {
               <FormatosOficialesView />
             ) : activeModule === 'contabilidad' ? (
               <ContabilidadAvanzadaView />
+            ) : activeModule === 'preven' ? (
+              <AseguradoraPrevenView />
+            ) : activeModule === 'fondeo' ? (
+              <FondeoInversionistasView />
             ) : activeModule === 'pld' || activeModule === 'rh' ? (
               <div className="flex-1 flex items-center justify-center p-6">
                 <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3 shadow-xs">
@@ -534,6 +540,10 @@ function SystemCoreApp() {
                   onToggleView={(v) => setCurrentView(v)}
                   selectedSucursal={selectedSucursal}
                   onSelectSucursal={setSelectedSucursal}
+                  onMetaWebhookLead={(p) => {
+                    addProspect(p);
+                    showToast(`Lead recibido por Webhook Meta Lead Ads: ${p.opportunityName}`);
+                  }}
                 />
               ) : (
                 <TableView

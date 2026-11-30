@@ -78,6 +78,8 @@ export type ActiveAppModule =
   | 'reportes'
   | 'formatos_oficiales'
   | 'contabilidad'
+  | 'preven'
+  | 'fondeo'
   | 'pld'
   | 'rh'
   | 'dispersion'
@@ -208,7 +210,7 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
     id: 'reportes',
     label: 'Reportes & Finanzas',
     icon: FileSpreadsheet,
-    activeModules: ['reportes', 'formatos_oficiales', 'contabilidad', 'lanatienda'],
+    activeModules: ['reportes', 'formatos_oficiales', 'contabilidad', 'preven', 'fondeo', 'lanatienda'],
     widthClass: 'w-64',
     items: [
       { label: 'Colocación por Distribuidor', mod: 'reportes', subTab: 'colocacion', icon: BarChart3 },
@@ -216,6 +218,8 @@ const DROPDOWN_GROUPS: DropdownGroup[] = [
       { label: 'Canjes, Cancelaciones y Monedero', mod: 'reportes', subTab: 'canjes', icon: Ticket },
       { label: 'Bonos Coordinadores y Promotores', mod: 'reportes', subTab: 'bonos', icon: Award },
       { label: 'Reservas, Vencidos y Aseguradora', mod: 'reportes', subTab: 'riesgo', icon: ShieldAlert },
+      { label: 'Aseguradora Prevén (Base Auto)', mod: 'preven', icon: ShieldCheck, badge: 'MP07' },
+      { label: 'Fondeo e Inversionistas (Syscap)', mod: 'fondeo', icon: Landmark, badge: 'A5' },
       { label: 'Reportes Contables (Sin Pólizas)', mod: 'contabilidad', icon: Receipt },
       { label: 'LanaTienda Admin', mod: 'lanatienda', icon: ShoppingBag },
       { label: 'Formatos Oficiales', mod: 'formatos_oficiales', icon: Printer },

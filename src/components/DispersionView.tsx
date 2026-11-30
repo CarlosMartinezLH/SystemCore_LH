@@ -96,6 +96,102 @@ export default function DispersionView({ currentUser }: { currentUser?: UserSess
     metodo: 'STP';
   } | null>(null);
 
+  // MP07: Dispersión Automática STP + Bandeja de Rechazos SPEI con Reintento en 1 Clic
+  const [autoStpEnabled, setAutoStpEnabled] = useState(true);
+  const [otpAutoVerifiedAt, setOtpAutoVerifiedAt] = useState<string | null>(null);
+  const [stpActionNotice, setStpActionNotice] = useState<string | null>(null);
+  const [rechazosSpei, setRechazosSpei] = useState<
+    Array<{
+      id: string;
+      folioVale: string;
+      beneficiario: string;
+      curp: string;
+      telefono: string;
+      banco: string;
+      clabe: string;
+      monto: number;
+      motivoBanco: string;
+      horaRechazo: string;
+      notificadoCliente: boolean;
+      estatus: 'RECHAZADO' | 'REINTENTADO_OK';
+    }>
+  >([
+    {
+      id: 'rej-01',
+      folioVale: 'VD-2026-88401',
+      beneficiario: 'LETICIA MORALES CONTRERAS',
+      curp: 'MOCL870614MCLRR05',
+      telefono: '871 412 9082',
+      banco: 'BBVA México',
+      clabe: '012078015928374619',
+      monto: 5000,
+      motivoBanco: 'Causa 03: Cuenta cancelada / CLABE inválida en banco receptor',
+      horaRechazo: 'Hoy 09:42',
+      notificadoCliente: false,
+      estatus: 'RECHAZADO',
+    },
+    {
+      id: 'rej-02',
+      folioVale: 'VD-2026-88409',
+      beneficiario: 'JESUS ALBERTO QUINTERO VEGA',
+      curp: 'QUVJ901122HCLRR08',
+      telefono: '844 298 1134',
+      banco: 'Banco Azteca',
+      clabe: '127078013847562910',
+      monto: 6500,
+      motivoBanco: 'Causa 16: Cuenta excede límite mensual de depósitos (Nivel 2)',
+      horaRechazo: 'Hoy 10:18',
+      notificadoCliente: false,
+      estatus: 'RECHAZADO',
+    },
+  ]);
+
+  const handleNotificarRechazo = (id: string) => {
+    const item = rechazosSpei.find((r) => r.id === id);
+    setRechazosSpei((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, notificadoCliente: true } : r))
+    );
+    if (item) {
+      setStpActionNotice(
+        `Aviso inmediato enviado por WhatsApp/SMS a ${item.beneficiario} (${item.telefono}) y a su Distribuidora para corregir CLABE.`
+      );
+      setTimeout(() => setStpActionNotice(null), 6000);
+    }
+  };
+
+  const handleActualizarClabeRechazo = (id: string, nuevaClabe: string) => {
+    setRechazosSpei((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, clabe: nuevaClabe } : r))
+    );
+  };
+
+  const handleReintentarRechazo = async (id: string) => {
+    const item = rechazosSpei.find((r) => r.id === id);
+    if (!item) return;
+    if (item.clabe.replace(/\D/g, '').length !== 18) {
+      alert('Verifica que la CLABE corregida tenga exactamente 18 dígitos antes de reintentar.');
+      return;
+    }
+    await registrarCanje({
+      folio: `${item.folioVale}-R1`,
+      clienteNombre: item.beneficiario,
+      curp: item.curp,
+      clabe: item.clabe,
+      banco: item.banco,
+      monto: item.monto,
+      metodo: 'STP',
+    });
+    setRechazosSpei((prev) =>
+      prev.map((r) =>
+        r.id === id ? { ...r, estatus: 'REINTENTADO_OK', notificadoCliente: true } : r
+      )
+    );
+    setStpActionNotice(
+      `Reintento STP ejecutado exitosamente para ${item.beneficiario} (${formatMoney(item.monto)}) a CLABE ${item.clabe}.`
+    );
+    setTimeout(() => setStpActionNotice(null), 6000);
+  };
+
   // Interactive SPEI Simulator State
   const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
   const [simSelectedDist, setSimSelectedDist] = useState<number>(1002);
@@ -720,7 +816,148 @@ export default function DispersionView({ currentUser }: { currentUser?: UserSess
       {/* TAB 2: DISPERSIÓN SPEI STP (SALIENTE / CLIENTES) */}
       {/* ========================================================= */}
       {activeTab === 'dispersion' && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="space-y-4">
+          {/* MP07: Barra de Control Dispersión Automática STP + Doble Validación OTP */}
+          <div className="bg-white rounded-2xl border border-blue-200/80 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+                <Zap className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                    Motor de Dispersión Automática STP · MP07
+                  </h3>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                      autoStpEnabled
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200'
+                    }`}
+                  >
+                    {autoStpEnabled ? '● ACTIVO (SIN LOTES MANUALES 4X/DÍA)' : 'PAUSADO'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Doble validación OTP obligatoria para montos mayores y aviso inmediato al cliente ante rechazos Banxico.
+                  {otpAutoVerifiedAt && (
+                    <span className="ml-1.5 text-emerald-700 font-bold">
+                      (Validado con OTP a las {otpAutoVerifiedAt})
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoStpEnabled((v) => !v);
+                  setOtpAutoVerifiedAt(new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  autoStpEnabled
+                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white shadow-2xs'
+                }`}
+              >
+                {autoStpEnabled ? 'Pausar Cola Automática' : 'Activar Dispersión Automática STP'}
+              </button>
+            </div>
+          </div>
+
+          {stpActionNotice && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{stpActionNotice}</span>
+            </div>
+          )}
+
+          {/* MP07: Bandeja de Rechazos SPEI con Aviso Inmediato y Reintento en 1 Clic */}
+          <div className="bg-rose-50/70 rounded-2xl border border-rose-200 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div>
+                  <h4 className="text-xs font-black text-rose-900 uppercase tracking-wider">
+                    Bandeja de Rechazos SPEI y Reintento en 1 Clic ({rechazosSpei.filter((r) => r.estatus === 'RECHAZADO').length} pendientes)
+                  </h4>
+                  <p className="text-[11px] text-rose-800/80">
+                    Elimina los ~3 errores diarios sin aviso al cliente: edita la CLABE, notifica por WhatsApp y reintenta en tiempo real.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {rechazosSpei.map((rej) => (
+                <div
+                  key={rej.id}
+                  className={`bg-white rounded-xl border p-3.5 space-y-2.5 text-xs ${
+                    rej.estatus === 'REINTENTADO_OK' ? 'border-emerald-300 bg-emerald-50/30' : 'border-rose-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-black text-slate-900">{rej.beneficiario}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">
+                        Vale {rej.folioVale} · {rej.banco} · {rej.horaRechazo}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-mono font-black text-slate-900">{formatMoney(rej.monto)}</div>
+                      <span
+                        className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-black ${
+                          rej.estatus === 'REINTENTADO_OK'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {rej.estatus === 'REINTENTADO_OK' ? 'REINTENTADO ✓' : 'RECHAZO SPEI'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-100">
+                    {rej.motivoBanco}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={rej.clabe}
+                      disabled={rej.estatus === 'REINTENTADO_OK'}
+                      onChange={(e) => handleActualizarClabeRechazo(rej.id, e.target.value)}
+                      maxLength={18}
+                      className="flex-1 min-w-[170px] px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-[11px] font-bold text-slate-800"
+                      placeholder="CLABE 18 dígitos"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleNotificarRechazo(rej.id)}
+                      disabled={rej.estatus === 'REINTENTADO_OK'}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                        rej.notificadoCliente
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 hover:bg-amber-100 text-[#7a4602] border border-amber-300'
+                      }`}
+                    >
+                      {rej.notificadoCliente ? 'Cliente Avisado ✓' : 'Avisar Cliente/DV'}
+                    </button>
+                    {rej.estatus === 'RECHAZADO' && (
+                      <button
+                        type="button"
+                        onClick={() => handleReintentarRechazo(rej.id)}
+                        className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Reintentar STP</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse whitespace-nowrap">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider font-bold select-none">
@@ -779,6 +1016,7 @@ export default function DispersionView({ currentUser }: { currentUser?: UserSess
               </tbody>
             </table>
           </div>
+        </div>
         </div>
       )}
 

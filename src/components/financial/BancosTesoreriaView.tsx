@@ -36,9 +36,15 @@ import {
 } from '@/types/financial';
 import { useCoreSync } from '@/context/CoreSyncContext';
 import { formatMoney } from '@/lib/utils/formatters';
+import {
+  buildReferenciaClienteFinal,
+  clampBonificacionPct,
+  MAX_BONIFICACION_PCT,
+  PRESUPUESTO_MENSUAL_BONIFICACIONES_MXN,
+} from '@/lib/utils/referenciaCF';
 
 interface Props {
-  initialTab?: 'caja' | 'movimientos' | 'corte' | 'conciliacion';
+  initialTab?: 'caja' | 'movimientos' | 'corte' | 'conciliacion' | 'cf_bonificaciones';
 }
 
 const DENOMINACIONES_MXN = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
@@ -55,12 +61,120 @@ function downloadTxt(filename: string, content: string) {
 }
 
 export default function BancosTesoreriaView({ initialTab = 'caja' }: Props) {
-  const { distribuidores, registrarPago } = useCoreSync();
-  const [activeTab, setActiveTab] = useState<'caja' | 'movimientos' | 'corte' | 'conciliacion'>(initialTab);
+  const { distribuidores, personas, registrarPago } = useCoreSync();
+  const [activeTab, setActiveTab] = useState<'caja' | 'movimientos' | 'corte' | 'conciliacion' | 'cf_bonificaciones'>(initialTab);
   const [cuentas, setCuentas] = useState<CuentaBancariaSistema[]>(INITIAL_CUENTAS_BANCARIAS);
   const [movimientos, setMovimientos] = useState<MovimientoBancario[]>(INITIAL_MOVIMIENTOS_BANCO);
   const [cortes, setCortes] = useState<CorteCajaRegistro[]>(INITIAL_CORTES_CAJA);
   const [pagosConc, setPagosConc] = useState<PagoConciliacionItem[]>(INITIAL_PAGOS_CONCILIACION);
+
+  // MP06/MP07: Presupuesto mensual de bonificaciones ($1,000,000/mes) por zona y pagos parciales directos de CF
+  const [bonificacionesPorZona, setBonificacionesPorZona] = useState([
+    { zona: 'SALTILLO', presupuesto: 280000, ejercido: 214500 },
+    { zona: 'TORREÓN', presupuesto: 260000, ejercido: 229800 },
+    { zona: 'GÓMEZ PALACIO', presupuesto: 210000, ejercido: 162400 },
+    { zona: 'MONCLOVA', presupuesto: 140000, ejercido: 108900 },
+    { zona: 'RAMOS ARIZPE', presupuesto: 110000, ejercido: 76200 },
+  ]);
+  const [cfSelectedId, setCfSelectedId] = useState<string>('');
+  const [cfMontoParcial, setCfMontoParcial] = useState<string>('450');
+  const [cfBonifInput, setCfBonifInput] = useState<string>('14');
+  const [cfZona, setCfZona] = useState<string>('SALTILLO');
+  const [pagosParcialesCf, setPagosParcialesCf] = useState<
+    Array<{
+      id: string;
+      referenciaCf: string;
+      clienteNombre: string;
+      montoAbono: number;
+      bonificacionAplicada: number;
+      pctAplicado: number;
+      zona: string;
+      hora: string;
+    }>
+  >([
+    {
+      id: 'pcf-1',
+      referenciaCf: buildReferenciaClienteFinal(13419),
+      clienteNombre: 'JOSÉ EFRAÍN VÁZQUEZ SOSA',
+      montoAbono: 325.0,
+      bonificacionAplicada: 52.0,
+      pctAplicado: 16,
+      zona: 'SALTILLO',
+      hora: 'Hoy 09:15',
+    },
+    {
+      id: 'pcf-2',
+      referenciaCf: buildReferenciaClienteFinal(13421),
+      clienteNombre: 'MARÍA ELENA GARZA RIVAS',
+      montoAbono: 500.0,
+      bonificacionAplicada: 60.0,
+      pctAplicado: 12,
+      zona: 'TORREÓN',
+      hora: 'Hoy 10:04',
+    },
+  ]);
+
+  const totalEjercidoBonif = useMemo(
+    () => bonificacionesPorZona.reduce((acc, z) => acc + z.ejercido, 0),
+    [bonificacionesPorZona]
+  );
+  const pctPresupuestoBonif = Math.min(
+    100,
+    Math.round((totalEjercidoBonif / PRESUPUESTO_MENSUAL_BONIFICACIONES_MXN) * 1000) / 10
+  );
+
+  const clientesFinalesConRef = useMemo(() => {
+    const base = (personas || []).slice(0, 15).map((p) => ({
+      id: String(p.personaId),
+      nombre: `${p.nombre} ${p.apellidoPaterno} ${p.apellidoMaterno || ''}`.trim(),
+      curp: p.curp,
+      referenciaCf: buildReferenciaClienteFinal(p.personaId),
+    }));
+    if (base.length > 0) return base;
+    return [
+      { id: '13419', nombre: 'JOSÉ EFRAÍN VÁZQUEZ SOSA', curp: 'VASJ890211HCL', referenciaCf: buildReferenciaClienteFinal(13419) },
+      { id: '13420', nombre: 'ROSA LINDA MORA FLORES', curp: 'MOFR910815MCL', referenciaCf: buildReferenciaClienteFinal(13420) },
+      { id: '13421', nombre: 'MARÍA ELENA GARZA RIVAS', curp: 'GARM840520MCL', referenciaCf: buildReferenciaClienteFinal(13421) },
+    ];
+  }, [personas]);
+
+  const handleRegistrarPagoParcialCf = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cf = clientesFinalesConRef.find((x) => x.id === cfSelectedId) || clientesFinalesConRef[0];
+    if (!cf) return;
+    const monto = Number(cfMontoParcial) || 0;
+    if (monto <= 0) return;
+    const rawPct = Number(cfBonifInput) || 0;
+    const pctSeguro = clampBonificacionPct(rawPct);
+    const bonif = Number(((monto * pctSeguro) / 100).toFixed(2));
+
+    if (totalEjercidoBonif + bonif > PRESUPUESTO_MENSUAL_BONIFICACIONES_MXN) {
+      notify('Alerta MP07: Este abono excede el techo mensual global de $1,000,000 MXN en bonificaciones.');
+      return;
+    }
+
+    setPagosParcialesCf((prev) => [
+      {
+        id: `pcf-${Date.now()}`,
+        referenciaCf: cf.referenciaCf,
+        clienteNombre: cf.nombre,
+        montoAbono: monto,
+        bonificacionAplicada: bonif,
+        pctAplicado: pctSeguro,
+        zona: cfZona,
+        hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+      },
+      ...prev,
+    ]);
+    setBonificacionesPorZona((prev) =>
+      prev.map((z) => (z.zona === cfZona ? { ...z, ejercido: Number((z.ejercido + bonif).toFixed(2)) } : z))
+    );
+    notify(
+      rawPct > MAX_BONIFICACION_PCT
+        ? `Tope duro 18% aplicado automáticamente. Pago parcial directo CF ${cf.referenciaCf} registrado (${formatMoney(monto)}).`
+        : `Pago parcial directo CF ${cf.referenciaCf} aplicado (${formatMoney(monto)} + ${formatMoney(bonif)} bonif. al ${pctSeguro}%).`
+    );
+  };
 
   useEffect(() => {
     fetch('/api/financial/data?module=bancos', { cache: 'no-store' })
@@ -140,7 +254,8 @@ export default function BancosTesoreriaView({ initialTab = 'caja' }: Props) {
     if (!selectedDv) return;
     const montoNum = Number(cajaMonto) || 0;
     if (montoNum <= 0) return;
-    const bonifMonto = Number(((montoNum * cajaBonifPct) / (100 - cajaBonifPct)).toFixed(2));
+    const pctSeguro = clampBonificacionPct(cajaBonifPct);
+    const bonifMonto = Number(((montoNum * pctSeguro) / (100 - pctSeguro)).toFixed(2));
     const totalAbono = montoNum + bonifMonto;
 
     await registrarPago({
@@ -325,6 +440,8 @@ export default function BancosTesoreriaView({ initialTab = 'caja' }: Props) {
                 ? 'Movimientos de Cuenta, Traspasos y Gastos por Rubro'
                 : activeTab === 'corte'
                 ? 'Corte de Caja por Denominaciones y Pólizas'
+                : activeTab === 'cf_bonificaciones'
+                ? 'Pagos Parciales por Cliente Final y Presupuesto de Bonificaciones ($1M/mes)'
                 : 'Conciliación Multibanco (8 Canales) y Lotes de Dispersión'}
             </h1>
           </div>
@@ -333,6 +450,7 @@ export default function BancosTesoreriaView({ initialTab = 'caja' }: Props) {
         <div className="inline-flex flex-wrap p-1 bg-slate-200/70 rounded-xl border border-slate-300/60 text-xs font-bold">
           {[
             { id: 'caja', label: 'Caja Pagos DV', icon: Banknote },
+            { id: 'cf_bonificaciones', label: 'Pagos CF & Bonif. ($1M)', icon: CheckCircle2 },
             { id: 'movimientos', label: 'Movimientos y Gastos', icon: ArrowLeftRight },
             { id: 'corte', label: 'Corte de Caja', icon: Coins },
             { id: 'conciliacion', label: 'Conciliación y Lotes', icon: Landmark },
@@ -375,6 +493,213 @@ export default function BancosTesoreriaView({ initialTab = 'caja' }: Props) {
           </div>
         ))}
       </div>
+
+      {/* TAB MP06/MP07: PAGOS PARCIALES CLIENTE FINAL & PRESUPUESTO BONIFICACIONES $1M/MES */}
+      {activeTab === 'cf_bonificaciones' && (
+        <div className="space-y-4">
+          {/* Monitor de Presupuesto Mensual $1,000,000 MXN */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-wider text-blue-600">
+                  Control en Tiempo Real · MP06 / MP07 (Sin hojas manuales por zona)
+                </p>
+                <h2 className="text-base font-black text-slate-900">
+                  Presupuesto Mensual de Bonificaciones · Techo {formatMoney(PRESUPUESTO_MENSUAL_BONIFICACIONES_MXN)} (Tope Duro {MAX_BONIFICACION_PCT}%)
+                </h2>
+              </div>
+              <div className="text-right">
+                <div className="text-xs font-bold text-slate-500">Ejercido Mes Actual</div>
+                <div className="text-lg font-black font-mono text-slate-900">
+                  {formatMoney(totalEjercidoBonif)}{' '}
+                  <span
+                    className={`text-xs font-black px-2 py-0.5 rounded-full ${
+                      pctPresupuestoBonif >= 95
+                        ? 'bg-rose-100 text-rose-800'
+                        : pctPresupuestoBonif >= 80
+                        ? 'bg-amber-100 text-[#7a4602]'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {pctPresupuestoBonif}%
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  pctPresupuestoBonif >= 95
+                    ? 'bg-rose-500'
+                    : pctPresupuestoBonif >= 80
+                    ? 'bg-[#fec62c]'
+                    : 'bg-[#43af37]'
+                }`}
+                style={{ width: `${pctPresupuestoBonif}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {bonificacionesPorZona.map((z) => {
+                const pctZona = Math.min(100, Math.round((z.ejercido / z.presupuesto) * 100));
+                const disponible = Math.max(0, z.presupuesto - z.ejercido);
+                return (
+                  <div key={z.zona} className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black text-slate-700">{z.zona}</span>
+                      <span
+                        className={`text-[10px] font-black ${
+                          pctZona >= 90 ? 'text-rose-600' : pctZona >= 80 ? 'text-amber-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {pctZona}%
+                      </span>
+                    </div>
+                    <div className="text-xs font-black font-mono text-slate-900">{formatMoney(z.ejercido)}</div>
+                    <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full ${
+                          pctZona >= 90 ? 'bg-rose-500' : pctZona >= 80 ? 'bg-[#fec62c]' : 'bg-[#43af37]'
+                        }`}
+                        style={{ width: `${pctZona}%` }}
+                      />
+                    </div>
+                    <div className="text-[10px] text-slate-500">
+                      Disponible: <strong className="font-mono text-slate-700">{formatMoney(disponible)}</strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Captura Directa de Pago Parcial por Cliente Final + Historial */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <form
+              onSubmit={handleRegistrarPagoParcialCf}
+              className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3.5 text-xs"
+            >
+              <div>
+                <h3 className="text-sm font-black text-slate-900">Registrar Pago Parcial Directo (Cliente Final)</h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Aplica directo a la Referencia Base-10 única del Cliente Final sin redirecciones manuales.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold uppercase text-slate-500">Cliente Final y Referencia Base-10</label>
+                <select
+                  value={cfSelectedId || clientesFinalesConRef[0]?.id || ''}
+                  onChange={(e) => setCfSelectedId(e.target.value)}
+                  className="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800"
+                >
+                  {clientesFinalesConRef.map((cf) => (
+                    <option key={cf.id} value={cf.id}>
+                      Ref {cf.referenciaCf} · {cf.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold uppercase text-slate-500">Abono Parcial (MXN)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    required
+                    value={cfMontoParcial}
+                    onChange={(e) => setCfMontoParcial(e.target.value)}
+                    className="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold uppercase text-slate-500">
+                    % Bonificación (Tope {MAX_BONIFICACION_PCT}%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="25"
+                    step="0.5"
+                    value={cfBonifInput}
+                    onChange={(e) => setCfBonifInput(e.target.value)}
+                    className="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold"
+                  />
+                  {Number(cfBonifInput) > MAX_BONIFICACION_PCT && (
+                    <p className="text-[10px] font-bold text-rose-600 mt-1">
+                      Bloqueo automático: se ajustará al tope normativo de {MAX_BONIFICACION_PCT}%.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold uppercase text-slate-500">Zona Presupuestal</label>
+                <select
+                  value={cfZona}
+                  onChange={(e) => setCfZona(e.target.value)}
+                  className="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold"
+                >
+                  {bonificacionesPorZona.map((z) => (
+                    <option key={z.zona} value={z.zona}>
+                      {z.zona}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-2xs transition cursor-pointer"
+              >
+                Aplicar Abono Parcial Directo a CF
+              </button>
+            </form>
+
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-slate-900">
+                  Bitácora de Recuperación Directa por Cliente Final ({pagosParcialesCf.length})
+                </h3>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Prefijo &quot;2&quot; + Base-10 Luhn
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse whitespace-nowrap">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
+                    <tr>
+                      <th className="py-2.5 px-3">Ref. CF (Base-10)</th>
+                      <th className="py-2.5 px-3">Cliente Final</th>
+                      <th className="py-2.5 px-3 text-right">Abono Parcial</th>
+                      <th className="py-2.5 px-3 text-right">Bonificación</th>
+                      <th className="py-2.5 px-3">Zona</th>
+                      <th className="py-2.5 px-3">Hora</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {pagosParcialesCf.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-50">
+                        <td className="py-2.5 px-3 font-mono font-black text-blue-700">{p.referenciaCf}</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-800">{p.clienteNombre}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-right text-slate-900">{formatMoney(p.montoAbono)}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-right text-emerald-700">
+                          {formatMoney(p.bonificacionAplicada)} ({p.pctAplicado}%)
+                        </td>
+                        <td className="py-2.5 px-3 text-[11px] font-bold text-slate-600">{p.zona}</td>
+                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">{p.hora}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: CAJA PAGOS DV */}
       {activeTab === 'caja' && (

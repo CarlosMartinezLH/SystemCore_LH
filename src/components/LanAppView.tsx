@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 import { useCoreSync } from '@/context/CoreSyncContext';
 import { formatMoney } from '@/lib/utils/formatters';
+import { buildReferenciaClienteFinal } from '@/lib/utils/referenciaCF';
 import { MobileNotification } from '@/types/notifications';
 import {
   calcularAmortizacionVale,
@@ -1955,6 +1956,33 @@ export default function LanAppView({ onNavigateToDispersion, fullScreenMobile = 
                                         <span className="text-[9px] text-emerald-600 font-bold">
                                           (${c.cuota.toFixed(2)}/qna)
                                         </span>
+                                      </div>
+                                      <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                                        <span className="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[8.5px] font-mono font-black text-[#0065b0]">
+                                          Ref CF: {buildReferenciaClienteFinal(c.id)}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const abono = Math.min(c.saldo, Math.max(50, Math.round(c.cuota * 0.5)));
+                                            setClientesList((prev) =>
+                                              prev.map((item) =>
+                                                item.id === c.id
+                                                  ? {
+                                                      ...item,
+                                                      saldo: Math.max(0, Number((item.saldo - abono).toFixed(2))),
+                                                      saldoVencido: Math.max(0, Number((item.saldoVencido - abono).toFixed(2))),
+                                                      estatus: item.saldo - abono <= 0 ? 'LIQUIDADO' : 'AL CORRIENTE',
+                                                    }
+                                                  : item
+                                              )
+                                            );
+                                          }}
+                                          className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[8.5px] font-black text-emerald-700 cursor-pointer"
+                                          title="Registra desglose de abono parcial directo al Cliente Final"
+                                        >
+                                          + Abono Parcial
+                                        </button>
                                       </div>
                                     </div>
                                   ) : isProspecto ? (

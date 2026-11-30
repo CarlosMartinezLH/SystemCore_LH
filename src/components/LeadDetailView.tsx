@@ -8,6 +8,7 @@ import {
   DocumentStatus,
   ReferenceCheck,
   ChatterMessage,
+  MOTIVOS_RECHAZO_CATALOGO,
 } from '@/types/crm';
 import { STAGES } from '@/lib/data/initialData';
 import { useCoreSync } from '@/context/CoreSyncContext';
@@ -65,6 +66,104 @@ export default function LeadDetailView({
   const [curpValidating, setCurpValidating] = useState(false);
   const [isPassingToCore, setIsPassingToCore] = useState(false);
   const [coreSuccessMsg, setCoreSuccessMsg] = useState<string | null>(null);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectCode, setRejectCode] = useState('');
+  const [rejectNote, setRejectNote] = useState('');
+
+  // MP02: Envío automático de Liga de Buró de Crédito (SMS/WhatsApp)
+  const handleEnviarLigaBuro = () => {
+    const nowLabel = new Date().toLocaleString('es-MX');
+    const newMsg: ChatterMessage = {
+      id: `msg-${Date.now()}`,
+      author: 'Originación Automatizada',
+      authorEmail: 'originacion@lanahora.com',
+      type: 'sistema',
+      content: `📲 Liga de autorización Buró de Crédito enviada por SMS/WhatsApp a ${data.phone || 'teléfono registrado'} (${nowLabel}).`,
+      createdAt: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+    };
+    const updated: Prospect = {
+      ...data,
+      smsSent: true,
+      buroLinkSentAt: nowLabel,
+      stage: data.stage === 'contacto' ? 'consulta_buro' : data.stage,
+      messages: [newMsg, ...data.messages],
+      updatedAt: new Date().toISOString(),
+    };
+    setData(updated);
+    onUpdate(updated);
+    setCoreSuccessMsg(`✓ Liga de Buró de Crédito enviada automáticamente a ${data.phone || data.firstName}.`);
+    setTimeout(() => setCoreSuccessMsg(null), 5000);
+  };
+
+  // MP02: Envío automático de Firma Electrónica NOM-151 (Pagaré y Contrato)
+  const handleEnviarNom151 = () => {
+    const nowLabel = new Date().toLocaleString('es-MX');
+    const newMsg: ChatterMessage = {
+      id: `msg-${Date.now()}`,
+      author: 'Originación Automatizada',
+      authorEmail: 'legales@lanahora.com',
+      type: 'sistema',
+      content: `✍️ Pagaré y Contrato con constancia de conservación NOM-151 enviados para firma electrónica (${nowLabel}).`,
+      createdAt: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+    };
+    const updated: Prospect = {
+      ...data,
+      nom151SentAt: nowLabel,
+      stage: data.stage === 'mesa_credito' ? 'legales' : data.stage,
+      messages: [newMsg, ...data.messages],
+      updatedAt: new Date().toISOString(),
+    };
+    setData(updated);
+    onUpdate(updated);
+    setCoreSuccessMsg('✓ Liga de firma electrónica NOM-151 enviada al prospecto.');
+    setTimeout(() => setCoreSuccessMsg(null), 5000);
+  };
+
+  // MP02: Confirmar rechazo con motivo obligatorio del catálogo cerrado
+  const handleConfirmReject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejectCode) return;
+    const item = MOTIVOS_RECHAZO_CATALOGO.find((m) => m.code === rejectCode);
+    const label = item?.label || rejectCode;
+    const newMsg: ChatterMessage = {
+      id: `msg-${Date.now()}`,
+      author: 'Control de Originación (MP02)',
+      authorEmail: 'riesgos@lanahora.com',
+      type: 'sistema',
+      content: `⛔ Prospecto marcado como PERDIDO.\nMotivo tipificado: ${label}${rejectNote.trim() ? `\nDetalle: ${rejectNote.trim()}` : ''}`,
+      createdAt: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+    };
+    const updated: Prospect = {
+      ...data,
+      stage: 'perdido',
+      rejectionReasonCode: rejectCode,
+      rejectionReasonLabel: label,
+      messages: [newMsg, ...data.messages],
+      updatedAt: new Date().toISOString(),
+    };
+    setData(updated);
+    onUpdate(updated);
+    setShowRejectModal(false);
+    setRejectCode('');
+    setRejectNote('');
+    setCoreSuccessMsg(`Prospecto rechazado con motivo registrado: ${label}`);
+    setTimeout(() => setCoreSuccessMsg(null), 6000);
+  };
+
+  // Cálculo de los 10 pasos unificados de Originación (MP02: de 30 pasos/9 herramientas a 10 pasos en 1 Core)
+  const tenSteps = [
+    { n: 1, label: 'Lead / Meta', done: true },
+    { n: 2, label: 'Contacto', done: data.stage !== 'contacto' || Boolean(data.phone) },
+    { n: 3, label: 'OCR INE + CURP', done: data.financialCurpStatus === 'VALIDO' || Boolean(data.ineNumber) },
+    { n: 4, label: 'Liga Buró', done: Boolean(data.buroLinkSentAt) || data.smsSent || data.bureauResult !== 'NO_CONSULTADO' },
+    { n: 5, label: 'Dictamen Mesa', done: ['solicitud_credito', 'autorizacion_comercial', 'mesa_credito', 'legales', 'activacion'].includes(data.stage) },
+    { n: 6, label: 'Visita Dom.', done: ['autorizacion_comercial', 'mesa_credito', 'legales', 'activacion'].includes(data.stage) },
+    { n: 7, label: 'Línea Crédito', done: (data.creditLines?.valelana || 0) > 0 || ['legales', 'activacion'].includes(data.stage) },
+    { n: 8, label: 'Firma NOM-151', done: Boolean(data.nom151SentAt) || Boolean(data.signedAt) || data.stage === 'activacion' },
+    { n: 9, label: 'Alta Core', done: Boolean(data.coreSincronizado) },
+    { n: 10, label: 'LanApp Activa', done: Boolean(data.coreSincronizado) && data.stage === 'activacion' },
+  ];
+  const completedStepsCount = tenSteps.filter((s) => s.done).length;
 
   // Field change helper
   const handleFieldChange = (field: keyof Prospect, value: any) => {
@@ -275,17 +374,17 @@ export default function LeadDetailView({
       <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
         {/* Acciones principales a la izquierda */}
         <div className="flex items-center gap-2">
-          {/* Botón Perdido */}
+          {/* Botón Perdido (MP02: obliga motivo de rechazo tipificado) */}
           <button
             type="button"
-            onClick={() => handleStageChange('perdido')}
+            onClick={() => setShowRejectModal(true)}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
               data.stage === 'perdido'
                 ? 'bg-rose-600 text-white'
                 : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
             }`}
           >
-            Perdido
+            {data.stage === 'perdido' ? 'Perdido (Ver Motivo)' : 'Perdido'}
           </button>
 
           {/* Validar CURP en Core */}
@@ -297,6 +396,28 @@ export default function LeadDetailView({
           >
             <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             <span>{curpValidating ? 'Validando...' : 'Validar CURP'}</span>
+          </button>
+
+          {/* MP02: Liga Buró Automática */}
+          <button
+            type="button"
+            onClick={handleEnviarLigaBuro}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1.5 transition cursor-pointer"
+            title="Envía liga de autorización de Buró por SMS/WhatsApp sin salir del Core"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>{data.buroLinkSentAt ? 'Buró Enviado ✓' : 'Enviar Liga Buró'}</span>
+          </button>
+
+          {/* MP02: Firma NOM-151 */}
+          <button
+            type="button"
+            onClick={handleEnviarNom151}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-[#7a4602] border border-amber-300 flex items-center gap-1.5 transition cursor-pointer"
+            title="Envía pagaré y contrato con sello de tiempo NOM-151"
+          >
+            <FileEdit className="w-3.5 h-3.5" />
+            <span>{data.nom151SentAt ? 'NOM-151 Enviado ✓' : 'Firma NOM-151'}</span>
           </button>
 
           {/* Botón Central: PASAR A CORE CENTRAL */}
@@ -362,6 +483,115 @@ export default function LeadDetailView({
           })}
         </div>
       </div>
+
+      {/* Barra Visual de Originación en 10 Pasos (MP02: Meta 24-48 h vs 5.1 días legado) */}
+      <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-slate-700">
+            <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black">
+              Flujo Unificado 10 Pasos (MP02)
+            </span>
+            <span>Avance: {completedStepsCount}/10</span>
+            {data.stage === 'perdido' && data.rejectionReasonLabel && (
+              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold">
+                Rechazado: {data.rejectionReasonLabel}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px] font-semibold text-slate-500 hidden sm:inline">
+            Sin Odoo ni WhatsApp a Sistemas · Meta SLA: 24–48 h
+          </span>
+        </div>
+        <div className="grid grid-cols-5 lg:grid-cols-10 gap-1">
+          {tenSteps.map((step) => (
+            <div
+              key={step.n}
+              className={`px-2 py-1 rounded-md text-[10px] font-bold border flex items-center gap-1 truncate ${
+                step.done
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                  : 'bg-white border-slate-200 text-slate-400'
+              }`}
+              title={`${step.n}. ${step.label}`}
+            >
+              <span
+                className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] shrink-0 ${
+                  step.done ? 'bg-[#43af37] text-white' : 'bg-slate-200 text-slate-600'
+                }`}
+              >
+                {step.done ? '✓' : step.n}
+              </span>
+              <span className="truncate">{step.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Modal de Motivo de Rechazo Obligatorio (MP02) */}
+      {showRejectModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2 text-rose-700 font-extrabold text-sm">
+                <AlertTriangle className="w-4 h-4" />
+                <span>Registrar Motivo de Rechazo Obligatorio</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRejectModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-full cursor-pointer"
+              >
+                <XCircle className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmReject} className="space-y-3 text-xs">
+              <p className="text-slate-600 leading-relaxed">
+                Por política operativa <strong>MP02</strong>, ningún prospecto puede pasar a <strong>Perdido</strong> sin seleccionar un motivo del catálogo cerrado.
+              </p>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Motivo de Rechazo *</label>
+                <select
+                  value={rejectCode}
+                  onChange={(e) => setRejectCode(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-800 focus:ring-2 focus:ring-rose-500/30 focus:outline-none"
+                >
+                  <option value="">-- Selecciona un motivo del catálogo --</option>
+                  {MOTIVOS_RECHAZO_CATALOGO.map((m) => (
+                    <option key={m.code} value={m.code}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Observaciones adicionales (opcional)</label>
+                <textarea
+                  rows={2}
+                  value={rejectNote}
+                  onChange={(e) => setRejectNote(e.target.value)}
+                  placeholder="Ej. INE vencida en 2024 o foto ilegible del reverso..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-medium focus:outline-none"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowRejectModal(false)}
+                  className="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl cursor-pointer"
+                >
+                  Confirmar Rechazo
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Banner de Éxito al pasar a Core Central */}
       {coreSuccessMsg && (

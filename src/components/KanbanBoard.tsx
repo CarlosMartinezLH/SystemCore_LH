@@ -31,6 +31,7 @@ interface KanbanBoardProps {
   onToggleView?: (view: 'kanban' | 'list') => void;
   selectedSucursal?: string;
   onSelectSucursal?: (sucursal: string) => void;
+  onMetaWebhookLead?: (prospect: Prospect) => void;
 }
 
 export default function KanbanBoard({
@@ -45,9 +46,46 @@ export default function KanbanBoard({
   onToggleView,
   selectedSucursal = 'GÓMEZ PALACIO',
   onSelectSucursal,
+  onMetaWebhookLead,
 }: KanbanBoardProps) {
   const [draggedProspectId, setDraggedProspectId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<StageId | null>(null);
+  const [testingWebhook, setTestingWebhook] = useState(false);
+
+  const handleTestMetaWebhook = async () => {
+    setTestingWebhook(true);
+    try {
+      const sampleNames = [
+        'MARIA FERNANDA LOPEZ GARCIA',
+        'CLAUDIA PATRICIA REYES SOTO',
+        'DIANA LAURA MARTINEZ VAZQUEZ',
+        'ROSA ISELA HERNANDEZ RUIZ',
+      ];
+      const randomName = sampleNames[Math.floor(Math.random() * sampleNames.length)];
+      const randSuffix = Math.floor(1000 + Math.random() * 8999);
+      const res = await fetch('/api/crm/meta-webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: randomName,
+          phone_number: `8712${randSuffix}0`,
+          email: `lead.${randSuffix}@correo.com`,
+          city: selectedSucursal === 'TODAS' ? 'GÓMEZ PALACIO' : selectedSucursal,
+          campaign_name: 'Meta Lead Ads · Distribuidoras 2026',
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.prospect && onMetaWebhookLead) {
+        onMetaWebhookLead(data.prospect as Prospect);
+      } else if (!res.ok) {
+        alert(data.error || 'Error probando webhook Meta Lead Ads');
+      }
+    } catch {
+      alert('No fue posible contactar /api/crm/meta-webhook');
+    } finally {
+      setTestingWebhook(false);
+    }
+  };
 
   // Drag handlers
   const handleDragStart = (e: React.DragEvent, prospectId: string) => {
@@ -118,6 +156,20 @@ export default function KanbanBoard({
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Nuevo</span>
           </button>
+
+          {/* MP02: Botón de prueba en vivo de Webhook Meta Lead Ads */}
+          {onMetaWebhookLead && (
+            <button
+              type="button"
+              onClick={handleTestMetaWebhook}
+              disabled={testingWebhook}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-[#7a4602] border border-amber-300 shadow-2xs transition active:scale-95 cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              title="Ejecuta POST /api/crm/meta-webhook e inserta el prospecto directo en PostgreSQL"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-600" />
+              <span>{testingWebhook ? 'Recibiendo Meta...' : 'Webhook Meta Lead Ads'}</span>
+            </button>
+          )}
 
           {/* Buscador de Oportunidades */}
           <div className="relative min-w-[200px] sm:min-w-[280px]">

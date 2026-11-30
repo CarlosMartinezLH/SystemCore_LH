@@ -62,6 +62,8 @@ export const ALL_SYSTEM_MODULES: { id: string; name: string; category: string; d
   { id: 'gestoria', name: 'Cartera & Gestoría', category: 'Cobranza & Distribución', description: 'Cartera vigente/vencida/legal, notas y cobranza' },
   { id: 'reportes', name: 'Reportes Operativos', category: 'Reportes & Finanzas', description: 'Colocación, cobranza, canjes, bonos y riesgo' },
   { id: 'contabilidad', name: 'Reportes Contables (Ola 1)', category: 'Reportes & Finanzas', description: 'Devengamientos y reportes financieros exportables (sin pólizas)' },
+  { id: 'preven', name: 'Aseguradora Prevén', category: 'Reportes & Finanzas', description: 'Base automática de asegurados y conciliación mensual de pólizas' },
+  { id: 'fondeo', name: 'Fondeo e Inversionistas (Syscap)', category: 'Reportes & Finanzas', description: 'Inversionistas, pagarés, rendimientos y renovaciones integradas' },
   { id: 'reglas', name: 'Reglas de Negocio', category: 'Gobernanza & Sistema', description: 'Escalas de bonificación, plazos y parámetros operativos' },
   { id: 'configuracion', name: 'Sistema, Sucursales & Usuarios', category: 'Gobernanza & Sistema', description: 'Usuarios, roles RBAC, sucursales y utilerías' },
 ];
@@ -79,7 +81,7 @@ export const ROLE_ALLOWED_NAV_MODULES: Record<UserRole, string[]> = {
     'vale_digital', 'simulador', 'creditos_individuales', 'solicitudes_digitales', 'bandeja_dispersiones', 'mesa_credito', 'buro_credito', 'matriz_pagos',
     'cartera', 'notas_contrato', 'gestoria', 'metas_colocacion',
     'dispersion', 'bancos_caja', 'bancos_movimientos', 'corte_caja', 'conciliacion_bancos',
-    'reportes', 'formatos_oficiales', 'contabilidad', 'lanatienda',
+    'reportes', 'formatos_oficiales', 'contabilidad', 'preven', 'fondeo', 'lanatienda',
     'sucursales', 'usuarios', 'coordinadores', 'reglas', 'parametros_sistema', 'utilerias_admin', 'configuracion', 'soporte', 'lanapp', 'asesores',
   ],
   MESA_CREDITO: [
@@ -94,7 +96,7 @@ export const ROLE_ALLOWED_NAV_MODULES: Record<UserRole, string[]> = {
     'vale_digital', 'simulador', 'creditos_individuales', 'mesa_credito',
     'cartera', 'notas_contrato', 'gestoria', 'metas_colocacion',
     'bancos_caja', 'corte_caja',
-    'reportes', 'formatos_oficiales', 'lanatienda', 'soporte', 'lanapp',
+    'reportes', 'formatos_oficiales', 'preven', 'lanatienda', 'soporte', 'lanapp',
   ],
   COORDINADOR_NEGOCIOS: [
     'core_dashboard',

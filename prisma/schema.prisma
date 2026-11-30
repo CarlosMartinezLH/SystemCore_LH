@@ -363,3 +363,58 @@ model VisitaMovilGps {
 
   @@index([noDist])
 }
+
+// === SPRINT 5 (MP07 / DECISIÓN A5): ASEGURADORA PREVÉN & FONDEO INVERSIONISTAS (SYSCAP) ===
+model ConciliacionPreven {
+  id                String   @id @default(cuid())
+  periodo           String   @unique
+  aseguradosCore    Int
+  aseguradosFactura Int
+  primaUnitaria     Float    @default(315.0)
+  montoCore         Float
+  montoFactura      Float
+  diferencia        Float
+  sinCoberturaCount Int      @default(0)
+  estatus           String   @default("CONCILIADO")
+  notas             String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Inversionista {
+  id        String                @id @default(cuid())
+  clave     String                @unique
+  nombre    String
+  rfc       String                @default("")
+  email     String                @default("")
+  telefono  String                @default("")
+  banco     String                @default("BBVA México")
+  clabe     String                @default("")
+  estatus   String                @default("ACTIVO")
+  pagares   PagareInversionista[]
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+}
+
+model PagareInversionista {
+  id               String        @id @default(cuid())
+  folio            String        @unique
+  inversionistaId  String
+  inversionista    Inversionista @relation(fields: [inversionistaId], references: [id], onDelete: Cascade)
+  capital          Float
+  tasaAnual        Float
+  plazoDias        Int           @default(90)
+  fechaInicio      String
+  fechaVencimiento String
+  interesGenerado  Float
+  retencionIsr     Float         @default(0)
+  totalPagar       Float
+  estatus          String        @default("VIGENTE")
+  renovacionAuto   Boolean       @default(true)
+  notas            String        @default("")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([inversionistaId])
+  @@index([estatus])
+}

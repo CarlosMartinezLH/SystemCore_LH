@@ -16,6 +16,7 @@ export interface StageInfo {
 }
 
 export type OriginType =
+  | 'META LEAD ADS'
   | 'COORDINADOR DE NEGOCIOS'
   | 'DISTRIBUIDOR'
   | 'CAMBACEO'
@@ -24,6 +25,23 @@ export type OriginType =
   | 'PLANTON'
   | 'RECONSULTA'
   | 'OTRO';
+
+/**
+ * Catálogo cerrado y obligatorio de motivos de rechazo (MP02: elimina el 48.9% de rechazos sin motivo)
+ */
+export const MOTIVOS_RECHAZO_CATALOGO = [
+  { code: 'INE_ILEGIBLE_O_VENCIDA', label: 'INE ilegible, borrosa o vencida' },
+  { code: 'CAPTURA_CURP_INCONSISTENTE', label: 'Error de captura / CURP inconsistente con RENAPO' },
+  { code: 'SCORE_BURO_BAJO', label: 'Score Buró de Crédito por debajo de política' },
+  { code: 'MOP_MOROSO_ACTIVO', label: 'Cuentas con morosidad activa (MOP-04+ / Quita previa)' },
+  { code: 'DOMICILIO_NO_VERIFICADO', label: 'Domicilio o visita de verificación negativa' },
+  { code: 'INGRESOS_INSUFICIENTES', label: 'Capacidad de pago o ingresos insuficientes' },
+  { code: 'REFERENCIAS_NO_LOCALIZABLES', label: 'Referencias personales no localizables / negativas' },
+  { code: 'LISTA_NEGRA_SAT_69B', label: 'Alerta de riesgo / Lista restrictiva / Prestanombres' },
+  { code: 'DESISTIMIENTO_PROSPECTO', label: 'Prospecto desistió antes de firma NOM-151' },
+] as const;
+
+export type MotivoRechazoCode = (typeof MOTIVOS_RECHAZO_CATALOGO)[number]['code'];
 
 export type DistributorProfile =
   | 'D-AAA'
@@ -177,6 +195,12 @@ export interface Prospect {
   corePersonaId?: number;
   coreSincronizado?: boolean;
   fechaPaseCore?: string;
+
+  // Originación 10 Pasos (MP02): Motivo de rechazo obligatorio y ligas automatizadas
+  rejectionReasonCode?: MotivoRechazoCode | string;
+  rejectionReasonLabel?: string;
+  buroLinkSentAt?: string;
+  nom151SentAt?: string;
 
   // Historial / Chatter
   messages: ChatterMessage[];

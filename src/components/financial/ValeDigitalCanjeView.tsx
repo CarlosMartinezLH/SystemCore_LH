@@ -71,7 +71,7 @@ function getNextCutDates(count: number): string[] {
 }
 
 export default function ValeDigitalCanjeView({ initialTab = 'canje' }: Props) {
-  const { registrarCanje } = useCoreSync();
+  const { registrarCanje, personas } = useCoreSync();
   const [activeTab, setActiveTab] = useState<'canje' | 'simulador'>(initialTab);
 
   // === CANJE VALE DIGITAL ===
@@ -84,6 +84,66 @@ export default function ValeDigitalCanjeView({ initialTab = 'canje' }: Props) {
   const [bancoInput, setBancoInput] = useState(INITIAL_VALES_DIGITALES[0]?.bancoCliente || 'BBVA México');
   const [canjeLoading, setCanjeLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+
+  // MP04: Control de Vales por Caducar (prevención de 838 vales caducados / ~$4M capital perdido al mes)
+  const [recordatoriosEnviados, setRecordatoriosEnviados] = useState<Record<string, string>>({});
+  const [selectedRecurrenteId, setSelectedRecurrenteId] = useState<string>('');
+
+  const valesPorCaducar = useMemo(
+    () => vales.filter((v) => v.estatus === 'DISPONIBLE'),
+    [vales]
+  );
+  const capitalEnRiesgoCaducidad = useMemo(
+    () => valesPorCaducar.reduce((acc, v) => acc + v.montoCapital, 0),
+    [valesPorCaducar]
+  );
+
+  const clientesRecurrentes = useMemo(() => {
+    return (personas || []).slice(0, 12);
+  }, [personas]);
+
+  const handleEnviarRecordatorioVale = (folio: string, clienteNombre: string) => {
+    const hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    setRecordatoriosEnviados((prev) => ({ ...prev, [folio]: hora }));
+    setFeedback({
+      type: 'ok',
+      msg: `Recordatorio WhatsApp + Push enviado a ${clienteNombre} (Vale ${folio}) antes de vencimiento 48 h.`,
+    });
+  };
+
+  const handleEnviarRecordatorioMasivo = () => {
+    const hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const next: Record<string, string> = { ...recordatoriosEnviados };
+    valesPorCaducar.forEach((v) => {
+      next[v.folio] = hora;
+    });
+    setRecordatoriosEnviados(next);
+    setFeedback({
+      type: 'ok',
+      msg: `Campaña preventiva disparada: ${valesPorCaducar.length} recordatorios enviados (${formatMoney(capitalEnRiesgoCaducidad)} en capital protegido).`,
+    });
+  };
+
+  const handlePrecargarClienteRecurrente = (personaIdStr: string) => {
+    setSelectedRecurrenteId(personaIdStr);
+    const p = clientesRecurrentes.find((x) => String(x.personaId) === personaIdStr);
+    if (!p || !selectedVale) return;
+    const nombreCompleto = `${p.nombre} ${p.apellidoPaterno} ${p.apellidoMaterno || ''}`.trim();
+    const updatedVale: ValeDigitalInfo = {
+      ...selectedVale,
+      personaId: p.personaId,
+      clienteNombre: nombreCompleto,
+      clienteCurp: p.curp || selectedVale.clienteCurp,
+      clienteTelefono: p.telefono || selectedVale.clienteTelefono,
+      clabeCliente: p.clabe || selectedVale.clabeCliente,
+    };
+    setSelectedVale(updatedVale);
+    if (p.clabe) setClabeInput(p.clabe);
+    setFeedback({
+      type: 'ok',
+      msg: `Cliente recurrente precargado en 1 clic: ${nombreCompleto} (CURP y CLABE validados, sin recaptura manual).`,
+    });
+  };
 
   // === SIMULADOR DE CRÉDITO ===
   const [simProducto, setSimProducto] = useState<'VALE_CLASICO' | 'VALE_PREFERENTE' | 'PERSONAL_DV' | 'LANATIENDA_16'>('VALE_CLASICO');
@@ -269,6 +329,88 @@ export default function ValeDigitalCanjeView({ initialTab = 'canje' }: Props) {
 
       {activeTab === 'canje' ? (
         <div className="space-y-4">
+          {/* MP04: Panel Preventivo de Vales por Caducar + Precarga Cliente Recurrente */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 bg-amber-50/90 border border-amber-300/80 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <div>
+                    <h2 className="text-xs font-black text-[#7a4602] uppercase tracking-wider">
+                      Prevención de Vales Caducados (24–48 h) · MP04
+                    </h2>
+                    <p className="text-[11px] text-amber-900/80 font-medium">
+                      {valesPorCaducar.length} vales activos por vencer · Capital en riesgo: <strong>{formatMoney(capitalEnRiesgoCaducidad)}</strong>
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleEnviarRecordatorioMasivo}
+                  disabled={valesPorCaducar.length === 0}
+                  className="px-3 py-1.5 rounded-xl bg-[#fec62c] hover:bg-amber-400 text-[#7a4602] text-[11px] font-black shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Recordar a Todos ({valesPorCaducar.length})</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {valesPorCaducar.map((v) => {
+                  const enviadoHora = recordatoriosEnviados[v.folio];
+                  return (
+                    <div
+                      key={v.folio}
+                      className="bg-white border border-amber-200 rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-[11px]"
+                    >
+                      <span className="font-mono font-bold text-blue-700">{v.folio}</span>
+                      <span className="text-slate-600 truncate max-w-[130px]">{v.clienteNombre}</span>
+                      <span className="font-mono font-bold text-slate-900">{formatMoney(v.montoCapital)}</span>
+                      {enviadoHora ? (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                          Avisado {enviadoHora} ✓
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleEnviarRecordatorioVale(v.folio, v.clienteNombre)}
+                          className="text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-md cursor-pointer"
+                        >
+                          Enviar WhatsApp
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4 text-blue-600 shrink-0" />
+                <div>
+                  <h2 className="text-xs font-black text-blue-700 uppercase tracking-wider">
+                    Precarga Cliente Recurrente (1 Clic)
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Reutiliza CURP, teléfono y CLABE validada de clientes con buen historial.
+                  </p>
+                </div>
+              </div>
+              <select
+                value={selectedRecurrenteId}
+                onChange={(e) => handlePrecargarClienteRecurrente(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              >
+                <option value="">-- Seleccionar cliente recurrente del Core ({clientesRecurrentes.length}) --</option>
+                {clientesRecurrentes.map((p) => (
+                  <option key={p.personaId} value={String(p.personaId)}>
+                    #{p.personaId} · {p.nombre} {p.apellidoPaterno} ({p.curp})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           {/* Folio Search Bar */}
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 space-y-3">
             <div className="flex flex-col md:flex-row gap-2.5">
